@@ -1,4 +1,4 @@
-build/
+../build/
 *.ipr
 run/
 *.iws
@@ -17,4 +17,8 @@ classes/
 .vscode
 .settings
 *.launch
-/forge/mods/
+/unique_lines.txt
+/common/build/
+/fabric/build/
+/neoforge/build/
+/forge/build/
