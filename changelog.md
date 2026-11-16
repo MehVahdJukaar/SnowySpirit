@@ -1,5 +1,7 @@
 - gingerbread men can cartwkeel & cartwheel attack
 - gingies are no longer allergic to water
+- wreaths can be placed on more modded doors
+- glow lights can be placed on walls and ropes
 - fixedd many issues
 - fixed #119
 - fixed #140
