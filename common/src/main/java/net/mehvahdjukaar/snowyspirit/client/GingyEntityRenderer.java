@@ -7,7 +7,7 @@ import net.mehvahdjukaar.snowyspirit.common.entity.GingyEntity;
 import net.mehvahdjukaar.snowyspirit.reg.ClientRegistry;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 public class GingyEntityRenderer extends HumanoidMobRenderer<GingyEntity, GingyModel> {
 
-    private static final Map<DyeColor, ResourceLocation> GINGY_TEXTURES =
+    private static final Map<DyeColor, Identifier> GINGY_TEXTURES =
             Arrays.stream(DyeColor.values()).collect(Collectors.toMap(Function.identity(), d ->
                     SnowySpirit.res("textures/entity/gingerbread_golem/" + d.getName() + ".png")));
 
@@ -40,7 +40,7 @@ public class GingyEntityRenderer extends HumanoidMobRenderer<GingyEntity, GingyM
     }
 
     @Override
-    public ResourceLocation getTextureLocation(GingyEntity entity) {
+    public Identifier getTextureLocation(GingyEntity entity) {
         return GINGY_TEXTURES.get(entity.getColor());
     }
 

@@ -8,7 +8,7 @@ import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.snowyspirit.PlatStuff;
 import net.mehvahdjukaar.snowyspirit.dynamicpack.ClientDynamicResourcesHandler;
 import net.mehvahdjukaar.snowyspirit.reg.ModRegistry;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -20,7 +20,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -207,9 +206,9 @@ public class GlowLightsBlock extends WaterBlock implements EntityBlock, IColored
                 int i = direction.getStepX();
                 int j = direction.getStepY();
                 int k = direction.getStepZ();
-                double d0 = vec3.x + (i == 0 ? Mth.nextDouble(level.random, -0.5D, 0.5D) : i * 0.6D);
-                double d1 = vec3.y + (j == 0 ? Mth.nextDouble(level.random, -0.5D, 0.5D) : j * 0.6D);
-                double d2 = vec3.z + (k == 0 ? Mth.nextDouble(level.random, -0.5D, 0.5D) : k * 0.6D);
+                double d0 = vec3.x + (i == 0 ? Mth.nextDouble(level.getRandom(), -0.5D, 0.5D) : i * 0.6D);
+                double d1 = vec3.y + (j == 0 ? Mth.nextDouble(level.getRandom(), -0.5D, 0.5D) : j * 0.6D);
+                double d2 = vec3.z + (k == 0 ? Mth.nextDouble(level.getRandom(), -0.5D, 0.5D) : k * 0.6D);
                 var c = ClientDynamicResourcesHandler.getGlowLightColor(color, randomSource);
                 level.addParticle(particleOptions, d0, d1, d2, c[0], c[1], c[2]);
             }
@@ -217,7 +216,7 @@ public class GlowLightsBlock extends WaterBlock implements EntityBlock, IColored
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player pPlayer, InteractionHand pHand, BlockHitResult hitResult) {
         if (PlatStuff.isShear(stack)) {
             var drops = this.shearAction(pPlayer, stack, level, pos);
@@ -228,11 +227,11 @@ public class GlowLightsBlock extends WaterBlock implements EntityBlock, IColored
                 ItemEntity ent = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, d);
                 ent.setDefaultPickUpDelay();
                 level.addFreshEntity(ent);
-                RandomSource r = level.random;
+                RandomSource r = level.getRandom();
                 ent.setDeltaMovement(ent.getDeltaMovement().add((r.nextFloat() - r.nextFloat()) * 0.1F, r.nextFloat() * 0.05F, (r.nextFloat() - r.nextFloat()) * 0.1F));
             });
             stack.hurtAndBreak(1, pPlayer, pHand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         return super.useItemOn(stack, state, level, pos, pPlayer, pHand, hitResult);

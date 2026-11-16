@@ -5,7 +5,7 @@ import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.mehvahdjukaar.snowyspirit.configs.CommonConfigs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -28,7 +28,7 @@ public class FDCompat {
     public static void addItemsToTabs(RegHelper.ItemToTabEvent event) {
         if (!CommonConfigs.GINGER.get()) return;
         event.add(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
-                ResourceLocation.parse("farmersdelight:farmersdelight")), GINGER_CRATE.get());
+                Identifier.parse("farmersdelight:farmersdelight")), GINGER_CRATE.get());
     }
 
     public static final Supplier<Block> GINGER_CRATE = regWithItem(

@@ -8,12 +8,13 @@ fabric {
 }
 
 val moonlight_version: String by extra
-val supplementaries_version: String by extra
+val supplementaries_classes: String by extra
 val polytone_version: String by extra
 val codecui_version: String by extra
 val fabric_api_version: String by extra
 
 dependencies {
+    compileOnly(files(supplementaries_classes))
     modImplementation("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
     modImplementation("net.mehvahdjukaar:moonlight-fabric:${moonlight_version}")
     modCompileOnly("net.mehvahdjukaar:polytone-fabric:${polytone_version}")

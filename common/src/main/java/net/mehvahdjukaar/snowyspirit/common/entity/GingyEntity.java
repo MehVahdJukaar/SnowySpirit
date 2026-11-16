@@ -32,12 +32,12 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -210,20 +210,20 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
 
     public void startCartwheelTurn() {
         this.bodyLockTicks = 20;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.level().broadcastEntityEvent(this, CARTWHEEL_TURN_EVENT);
         }
     }
 
     public void startCartwheel(boolean right, int spins, boolean fast) {
         // hack. event arrives before positions do
-        int clientDelay = this.level().isClientSide ? 2 : 0;
+        int clientDelay = this.level().isClientSide() ? 2 : 0;
         this.cartwheelStart = this.tickCount + clientDelay;
         this.cartwheelRight = right;
         this.cartwheelSpinCount = spins;
         this.cartwheelingFast = fast;
         this.bodyLockTicks = clientDelay;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.level().broadcastEntityEvent(this, encodeCartwheelEvent(right, spins, fast));
         }
     }
@@ -328,7 +328,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!this.level().isClientSide && this.level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES) && this.getOwner() instanceof ServerPlayer) {
+        if (!this.level().isClientSide() && this.level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES) && this.getOwner() instanceof ServerPlayer) {
             this.getOwner().sendSystemMessage(this.getCombatTracker().getDeathMessage());
         }
 
@@ -361,20 +361,20 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
             if (!player.isSecondaryUseActive() && itemStack.has(DataComponents.FOOD) && this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.heal(itemStack.get(DataComponents.FOOD).nutrition());
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
 
         if (this.isOwnedBy(player)) {
             if (player.isSecondaryUseActive()) {
                 this.setOrderedToSit(!this.isOrderedToSit());
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
 
         if (isGiant) {
             player.startRiding(this);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
 
         } else {
             if (itemStack.is(Items.MILK_BUCKET)) {
@@ -389,13 +389,13 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
                     this.setDeltaMovement(oldMov);
                     setForwardDeathAnim(true);
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             } else if (itemStack.is(ModRegistry.GINGERBREAD_COOKIE.get())) {
                 this.increaseIntegrity();
                 this.playSound(ModRegistry.GINGERBREAD_BLOCK.get().defaultBlockState()
                         .getSoundType().getPlaceSound(), 1, 0.2f);
                 itemStack.shrink(1);
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             } else if (player.canEat(player.isCreative())) {
                 if (player instanceof ServerPlayer sp) {
                     Utils.awardAdvancement(sp, SnowySpirit.res("husbandry/eat_gingerbread_golem"));
@@ -413,7 +413,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
                     level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ModRegistry.GINGERBREAD_FROSTED_BLOCK.get().defaultBlockState()),
                             this.getRandomX(1), this.getRandomY() + 0.2, this.getRandomZ(1.0), 0, 0, 0);
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
 

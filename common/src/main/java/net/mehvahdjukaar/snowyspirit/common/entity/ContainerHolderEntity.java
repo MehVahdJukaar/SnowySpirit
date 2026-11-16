@@ -17,7 +17,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -33,7 +33,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -166,7 +166,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
      */
     @Override
     public boolean hurt(DamageSource pSource, float pAmount) {
-        if (!this.level().isClientSide && !this.isRemoved()) {
+        if (!this.level().isClientSide() && !this.isRemoved()) {
             if (this.isInvulnerableTo(pSource)) {
                 return false;
             } else {
@@ -191,7 +191,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
     public void destroy(DamageSource pSource) {
         Level level = this.level();
         if (level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 Entity entity = pSource.getDirectEntity();
                 if (entity != null && entity.getType() == EntityType.PLAYER) {
                     PiglinAi.angerNearbyPiglins((Player) entity, true);
@@ -259,7 +259,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
             //this.setYRot(v.getYRot());
             // this.xRotO = this.getXRot();
             //this.yRotO = this.getYRot();
-        } else if (!level().isClientSide) {
+        } else if (!level().isClientSide()) {
             if (innerBlockEntity == null) this.discard();
             else this.destroy(this.damageSources().generic());
         }
@@ -308,7 +308,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
 
     @Override
     public void remove(Entity.RemovalReason pReason) {
-        if (!this.level().isClientSide && pReason.shouldDestroy() && innerBlockEntity != null) {
+        if (!this.level().isClientSide() && pReason.shouldDestroy() && innerBlockEntity != null) {
             if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                 this.spawnDrops();
             }
@@ -320,7 +320,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
     public InteractionResult interact(Player pPlayer, InteractionHand pHand) {
         InteractionResult ret = super.interact(pPlayer, pHand);
         if (ret.consumesAction()) return ret;
-        if (!pPlayer.level().isClientSide) {
+        if (!pPlayer.level().isClientSide()) {
             boolean isSack = isSack(this.getContainerItem().getItem());
             if(CompatHandler.LOOTR && innerBlockEntity instanceof RandomizableContainerBlockEntity r
                     && LootrCompat.tryOpenLootrContainer(this, r, (ServerPlayer) pPlayer)) {
@@ -420,7 +420,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
         innerBlockEntity.clearContent();
     }
 
-    public void setLootTable(ResourceLocation res, long seed) {
+    public void setLootTable(Identifier res, long seed) {
         if (innerBlockEntity instanceof RandomizableContainerBlockEntity r) {
             r.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, res), seed);
         }

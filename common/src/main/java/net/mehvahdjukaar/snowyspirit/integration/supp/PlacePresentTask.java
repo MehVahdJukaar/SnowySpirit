@@ -24,7 +24,7 @@ import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -63,7 +63,7 @@ public class PlacePresentTask extends Behavior<Villager> {
         if (pOwner.isBaby()) return false;
         if (!SnowySpirit.isChristmasSeason(level)) return false;
         //doesn't always start and gets put on cooldown
-        if (!PlatHelper.isMobGriefingOn(level, pOwner) || level.random.nextInt(5) != 0) {
+        if (!PlatHelper.isMobGriefingOn(level, pOwner) || level.getRandom().nextInt(5) != 0) {
             cooldown = 20 * 50;
             return false;
         }
@@ -78,14 +78,14 @@ public class PlacePresentTask extends Behavior<Villager> {
 
     @Override
     protected void start(ServerLevel pLevel, Villager pEntity, long pGameTime) {
-        this.cooldown = 20 * (10 + pLevel.random.nextInt(10)) + pLevel.random.nextInt(20);
+        this.cooldown = 20 * (10 + pLevel.getRandom().nextInt(10)) + pLevel.getRandom().nextInt(20);
         this.ticksSinceReached = 0;
         targetPos = getValidPlacementPos(pLevel, pEntity);
 
         if (targetPos != null) {
             pEntity.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
             pEntity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(targetPos, this.speedModifier, 1));
-            displayAsHeldItem(pEntity, getRandomPresent(pLevel.random));
+            displayAsHeldItem(pEntity, getRandomPresent(pLevel.getRandom()));
         }
     }
 

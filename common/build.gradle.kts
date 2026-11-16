@@ -9,10 +9,11 @@ common {
 }
 
 val moonlight_version: String by extra
-val supplementaries_version: String by extra
+val supplementaries_classes: String by extra
 val polytone_version: String by extra
 
 dependencies {
+    compileOnly(files(supplementaries_classes))
 
     modCompileOnly("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}@jar")
     accessTransformers("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}")

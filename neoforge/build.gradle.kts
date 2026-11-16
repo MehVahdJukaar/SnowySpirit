@@ -8,11 +8,12 @@ neoforge {
 }
 
 val moonlight_version: String by extra
-val supplementaries_version: String by extra
+val supplementaries_classes: String by extra
 val polytone_version: String by extra
 val codecui_version: String by extra
 
 dependencies {
+    compileOnly(files(supplementaries_classes))
     modImplementation("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}")
     accessTransformers("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}")
     modCompileOnly("net.mehvahdjukaar:polytone-neoforge:${polytone_version}")
