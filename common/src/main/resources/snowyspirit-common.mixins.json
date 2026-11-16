@@ -13,7 +13,6 @@
     "SnowballMixin"
   ],
   "client": [
-    "CompatEMFMixin",
     "LivingEntityRendererMixin"
   ],
   "injectors": {

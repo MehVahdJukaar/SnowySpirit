@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.EntityBlock;
@@ -42,7 +42,7 @@ public class ContainerHolderEntityRenderer<T extends ContainerHolderEntity> exte
     public void render(T entity, float yRot, float partialTicks, PoseStack poseStack, MultiBufferSource pBuffer, int pPackedLight) {
 
         Entity vehicle = entity.getVehicle();
-        if (vehicle == null || (vehicle.isControlledByLocalInstance()
+        if (vehicle == null || (vehicle.isLocalInstanceAuthoritative()
                 && Minecraft.getInstance().options.getCameraType().isFirstPerson())) return;
 
         poseStack.pushPose();
@@ -104,7 +104,7 @@ public class ContainerHolderEntityRenderer<T extends ContainerHolderEntity> exte
      * Returns the location of an entity's texture.
      */
     @Override
-    public ResourceLocation getTextureLocation(T pEntity) {
+    public Identifier getTextureLocation(T pEntity) {
         return TextureAtlas.LOCATION_BLOCKS;
     }
 

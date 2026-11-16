@@ -13,8 +13,8 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
@@ -57,8 +57,8 @@ public class ThrowSnowballsTask extends Behavior<Villager> {
         //BehaviorUtils.lookAtEntity(pEntity, livingentity);
         displayAsHeldItem(pEntity, new ItemStack(Items.SNOWBALL));
         this.duration = 20 * 20;
-        this.eggs = pLevel.random.nextInt(3) + 1;
-        this.cooldownBetweenAttacks = 35 + pLevel.random.nextInt(30);
+        this.eggs = pLevel.getRandom().nextInt(3) + 1;
+        this.cooldownBetweenAttacks = 35 + pLevel.getRandom().nextInt(30);
     }
 
     @Override
@@ -67,7 +67,7 @@ public class ThrowSnowballsTask extends Behavior<Villager> {
         if (target == null) return;
         BehaviorUtils.lookAtEntity(pOwner, target);
         if (this.cooldownBetweenAttacks-- == 0) {
-            this.cooldownBetweenAttacks = 20 + pLevel.random.nextInt(30);
+            this.cooldownBetweenAttacks = 20 + pLevel.getRandom().nextInt(30);
             this.eggs--;
 
             //this is always server side
@@ -101,7 +101,7 @@ public class ThrowSnowballsTask extends Behavior<Villager> {
     protected void stop(ServerLevel pLevel, Villager pEntity, long pGameTime) {
         super.stop(pLevel, pEntity, pGameTime);
         clearInteractionTarget(pEntity);
-        this.cooldown = 20 * (10 + pLevel.random.nextInt(15)) + pLevel.random.nextInt(20);
+        this.cooldown = 20 * (10 + pLevel.getRandom().nextInt(15)) + pLevel.getRandom().nextInt(20);
     }
 
     @Nullable

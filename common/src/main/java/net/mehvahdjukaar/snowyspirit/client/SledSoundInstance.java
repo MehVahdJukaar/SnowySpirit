@@ -45,7 +45,7 @@ public class SledSoundInstance extends AbstractTickableSoundInstance {
             this.x = (float) this.sled.getX();
             this.y = (float) this.sled.getY();
             this.z = (float) this.sled.getZ();
-            Vec3 movement = this.sled.isControlledByLocalInstance() ? this.sled.getDeltaMovement() : this.sled.getSyncedMovement();
+            Vec3 movement = this.sled.isLocalInstanceAuthoritative() ? this.sled.getDeltaMovement() : this.sled.getSyncedMovement();
             float f = (float) movement.lengthSqr();
             if (f > CUTOFF_SPEED) {
                 fastTime++;

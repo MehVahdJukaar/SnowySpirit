@@ -6,7 +6,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -95,7 +95,7 @@ public class MongoEntity extends GingyEntity implements PlayerRideableJumping {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             //needs to match the renderer
             float scale = 10;
             float period = walkCyclePeriod(scale);
@@ -140,7 +140,7 @@ public class MongoEntity extends GingyEntity implements PlayerRideableJumping {
         super.aiStep();
         if (this.isAlive() && this.horizontalCollision) {
             boolean brokeLeaves = false;
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 AABB aabb = this.getBoundingBox().inflate(1);
                 for (BlockPos blockPos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
                     if (this.level().getBlockState(blockPos).getBlock() instanceof LeavesBlock) {
@@ -148,7 +148,7 @@ public class MongoEntity extends GingyEntity implements PlayerRideableJumping {
                     }
                 }
             }
-            if (!brokeLeaves && this.onGround() && this.isControlledByLocalInstance()) {
+            if (!brokeLeaves && this.onGround() && this.isLocalInstanceAuthoritative()) {
                 this.jumpFromGround();
             }
         }

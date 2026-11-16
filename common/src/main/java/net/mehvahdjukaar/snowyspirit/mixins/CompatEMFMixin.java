@@ -1,3 +1,5 @@
+//TODO: EMF 26.1
+/*
 package net.mehvahdjukaar.snowyspirit.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -29,3 +31,4 @@ public abstract class CompatEMFMixin {
         return original;
     }
 }
+*/

@@ -16,7 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -146,7 +146,7 @@ public class GumdropButton extends DirectionalBlock {
             this.press(pState, pLevel, pPos);
             this.playSound(pPlayer, pLevel, pPos, true);
             pLevel.gameEvent(pPlayer, GameEvent.BLOCK_ACTIVATE, pPos);
-            return InteractionResult.sidedSuccess(pLevel.isClientSide);
+            return InteractionResult.SUCCESS;
         }
     }
 
@@ -199,7 +199,7 @@ public class GumdropButton extends DirectionalBlock {
 
     @Override
     public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-        if (!pLevel.isClientSide && !pState.getValue(POWERED)) {
+        if (!pLevel.isClientSide() && !pState.getValue(POWERED)) {
             this.checkPressed(pState, pLevel, pPos);
         }
     }

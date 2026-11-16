@@ -63,7 +63,7 @@ public class GlowLightsItem extends BlockItem {
         if (CompatHandler.SUPPLEMENTARIES && SuppCompat.placeOnRope(context, this.color())) {
             Player player = context.getPlayer();
             if (player != null) context.getItemInHand().consume(1, player);
-            return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         return super.useOn(context);
     }

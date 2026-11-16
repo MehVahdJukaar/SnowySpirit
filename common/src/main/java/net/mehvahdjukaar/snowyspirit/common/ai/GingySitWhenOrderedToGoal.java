@@ -23,7 +23,7 @@ public class GingySitWhenOrderedToGoal extends Goal {
     public boolean canUse() {
         if (this.mob.getOwnerUUID() == null) {
             return false;
-        } else if (this.mob.isInWaterOrBubble()) {
+        } else if (this.mob.isInWater()) {
             return false;
         } else if (!this.mob.onGround()) {
             return false;

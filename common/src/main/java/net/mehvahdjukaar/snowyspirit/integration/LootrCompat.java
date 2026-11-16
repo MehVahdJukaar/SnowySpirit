@@ -12,12 +12,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
-import noobanidus.mods.lootr.common.api.BuiltInLootrTypes;
-import noobanidus.mods.lootr.common.api.ILootrType;
-import noobanidus.mods.lootr.common.api.LootrAPI;
-import noobanidus.mods.lootr.common.api.data.ILootrInfo;
-import noobanidus.mods.lootr.common.api.data.LootrBlockType;
-import noobanidus.mods.lootr.common.api.data.entity.ILootrEntity;
+//import noobanidus.mods.lootr.common.api.BuiltInLootrTypes;
+//import noobanidus.mods.lootr.common.api.ILootrType;
+//import noobanidus.mods.lootr.common.api.LootrAPI;
+//import noobanidus.mods.lootr.common.api.data.ILootrInfo;
+//import noobanidus.mods.lootr.common.api.data.LootrBlockType;
+//import noobanidus.mods.lootr.common.api.data.entity.ILootrEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,15 +27,20 @@ import java.util.UUID;
 public class LootrCompat {
 
     public static boolean tryOpenLootrContainer(ContainerHolderEntity entity, RandomizableContainerBlockEntity inner, ServerPlayer player) {
+        //TODO: lootr 26.1
+        return false;
+        /*
         if (inner.getLootTable() == null) return false;
 
         LootrAPI.handleProviderOpen(new SledContainerLootrInfoProvider(entity, inner, 
                 ILootrInfo.generateInfoKey(entity.getUUID())), player);
         return true;
+        */
     }
 
     
     
+    /*
     public record SledContainerLootrInfoProvider(
             ContainerHolderEntity entity, RandomizableContainerBlockEntity inner,
             String cachedId) implements ILootrEntity {
@@ -150,5 +155,6 @@ public class LootrCompat {
         public void setClientOpened(boolean opened) {
         }
     }
+    */
 
 }

@@ -14,7 +14,7 @@ import net.mehvahdjukaar.snowyspirit.common.network.ServerBoundUpdateSledStateMe
 import net.mehvahdjukaar.snowyspirit.configs.CommonConfigs;
 import net.mehvahdjukaar.snowyspirit.reg.ModRegistry;
 import net.mehvahdjukaar.snowyspirit.reg.ModTags;
-import net.minecraft.BlockUtil;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -25,7 +25,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EntityTypeTags;
@@ -38,13 +38,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Fox;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.*;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PowderSnowBlock;
@@ -144,7 +144,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         if (tag.contains("Type", 8)) {
-            this.setWoodType(WoodTypeRegistry.INSTANCE.get(ResourceLocation.parse( tag.getString("Type"))));
+            this.setWoodType(WoodTypeRegistry.INSTANCE.get(Identifier.parse( tag.getString("Type"))));
         }
         if (tag.contains("Seat", 99)) {
             this.setSeatType(DyeColor.byId(tag.getInt("Seat")));
@@ -205,7 +205,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
             return false;
         } else {
             Level level = this.level();
-            if (!level.isClientSide && !this.isRemoved()) {
+            if (!level.isClientSide() && !this.isRemoved()) {
                 this.setHurtDir(-this.getHurtDir());
                 this.setHurtTime(10);
                 this.setDamage(this.getDamage() + amount * 10.0F);
@@ -447,7 +447,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
     @Override
     public void tick() {
         Level level = this.level();
-        if (!level.isClientSide && boost
+        if (!level.isClientSide() && boost
                 && this.getSyncedMovement().lengthSqr() > 0.09) {
             for (var p : getPassengers()) {
                 if (p instanceof ServerPlayer sp) {
@@ -456,10 +456,10 @@ public class SledEntity extends Entity implements IControllableVehicle {
             }
         }
 
-        if (level.isClientSide) this.startSoundsOnce();
+        if (level.isClientSide()) this.startSoundsOnce();
         if (this.chest != null && chest.isRemoved()) this.chest = null;
         this.updatePuller();
-        if (!level.isClientSide && this.sledPuller != null && this.isUnderWater()) {
+        if (!level.isClientSide() && this.sledPuller != null && this.isUnderWater()) {
             this.spawnAtLocation(Items.LEAD);
             this.sledPuller.stopRiding();
         }
@@ -487,10 +487,10 @@ public class SledEntity extends Entity implements IControllableVehicle {
         // this.maxUpStep = (float) Mth.clamp(speed * 8 + this.additionalY * 1, 0.5, 1);
         this.applySlopeBoost();
 
-        boolean controlledByLocalInstance = this.isControlledByLocalInstance();
+        boolean controlledByLocalInstance = this.isLocalInstanceAuthoritative();
         if (controlledByLocalInstance) {
             this.applyFriction();
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 this.controlSled();
             }
         } else {
@@ -503,7 +503,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
 
         this.pickUpOrPushNearbyEntities();
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             this.syncMovementAndSpawnTrail(controlledByLocalInstance);
         } else if (!controlledByLocalInstance) {
             //resets synced movement
@@ -537,7 +537,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
                 EntitySelector.pushableBy(this));
         if (list.isEmpty()) return;
 
-        boolean notLocalPlayerControlled = !level.isClientSide && !(this.getControllingPassenger() instanceof Player);
+        boolean notLocalPlayerControlled = !level.isClientSide() && !(this.getControllingPassenger() instanceof Player);
         for (Entity entity : list) {
             if (entity.hasPassenger(this)) continue;
             boolean canBoard = notLocalPlayerControlled && !entity.isPassenger() &&
@@ -637,7 +637,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
     }
 
     public void spawnSnowFlakeParticle(Level level, Vec3 pos, double dx, double dy, double dz) {
-        RandomSource random = level.random;
+        RandomSource random = level.getRandom();
         level.addParticle(ParticleTypes.SNOWFLAKE,
                 pos.x + Mth.randomBetween(random, -0.125F, 0.125F),
                 pos.y + 0.2,
@@ -730,7 +730,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
 
     // no clue what's happening here
     private void tickLerp() {
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             this.lerpSteps = 0;
             this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
             //this.setPacketCoordinates(this.getX(), this.getY(), this.getZ());
@@ -850,7 +850,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
     protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
 
         Level level = this.level();
-        if (level.isClientSide && this.fallDistance > 0.5 && this.onGround()) {
+        if (level.isClientSide() && this.fallDistance > 0.5 && this.onGround()) {
             if (this.groundStatus.onSnow()) {
                 float p = Mth.clamp(this.fallDistance * 4f, 5, 20);
                 Vec3 front = this.position().add(this.getLookAngle().scale(0.8f));
@@ -938,11 +938,11 @@ public class SledEntity extends Entity implements IControllableVehicle {
 
     @Nullable
     public ContainerHolderEntity tryAddingChest(ItemStack stack) {
-        if (ContainerHolderEntity.isValidContainer(stack) && this.canAddChest() && !level().isClientSide) {
+        if (ContainerHolderEntity.isValidContainer(stack) && this.canAddChest() && !level().isClientSide()) {
             Level level = level();
             stack = stack.split(1);
             ContainerHolderEntity container = new ContainerHolderEntity(level, this, stack);
-            if (!level.isClientSide) level.addFreshEntity(container);
+            if (!level.isClientSide()) level.addFreshEntity(container);
             Block b = ((BlockItem) stack.getItem()).getBlock();
             this.playSound(b.defaultBlockState().getSoundType().getPlaceSound());
             return container;
@@ -964,10 +964,10 @@ public class SledEntity extends Entity implements IControllableVehicle {
                     this.playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.5F, 1.0F);
                     this.setSeatType(col);
                     stack.shrink(1);
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.SUCCESS;
                 }
             } else if (this.tryAddingChest(stack) != null) {
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
             if (!this.hasPuller()) {
                 double radius = 7.0D;
@@ -993,12 +993,12 @@ public class SledEntity extends Entity implements IControllableVehicle {
                         if (this.chest != null && player instanceof ServerPlayer sp) {
                             Utils.awardAdvancement(sp, SnowySpirit.res("adventure/sled_with_wolf"));
                         }
-                        return InteractionResult.sidedSuccess(level.isClientSide);
+                        return InteractionResult.SUCCESS;
                     }
                     return InteractionResult.FAIL;
                 }
             }
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
             } else {
                 return InteractionResult.SUCCESS;
@@ -1038,7 +1038,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
         // Forge: Fix MC-119811 by instantly completing lerp on board (boat code)
-        if (this.isControlledByLocalInstance() && this.lerpSteps > 0) {
+        if (this.isLocalInstanceAuthoritative() && this.lerpSteps > 0) {
             this.lerpSteps = 0;
             this.absMoveTo(this.lerpX, this.lerpY, this.lerpZ, (float) this.lerpYRot, (float) this.lerpXRot);
         }
@@ -1048,7 +1048,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (level().isClientSide && DATA_WOLF_INDEX.equals(key)) {
+        if (level().isClientSide() && DATA_WOLF_INDEX.equals(key)) {
             int ind = getPullerIndex();
             //on client accepts possible wolf. update immediately, prevents 1 tick delay since we update on tick
             if (ind != -1) {
@@ -1239,7 +1239,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
     //only called when adding from leash as this can fail
     public boolean tryConnectingPuller(Entity entity) {
         if (entity instanceof Animal wolf) {
-            if (entity.level().isClientSide) {
+            if (entity.level().isClientSide()) {
                 this.sledPuller = wolf;
                 return true;
             } else if (entity.getType().is(ModTags.WOLVES) && entity.getBbWidth() < CommonConfigs.MAX_SLED_PULLER_SIZE.get()) {
@@ -1297,7 +1297,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
 
     public void disconnectPuller() {
         if (this.sledPuller != null) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.setPullerIndex(-1);
                 if (this.sledPuller instanceof TamableAnimal tamableAnimal) {
                     tamableAnimal.setInSittingPose(false);
@@ -1337,7 +1337,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
             this.sledPuller.walkAnimation.setSpeed(internalPullerAnimation.speed());
             this.sledPuller.walkAnimation.position = internalPullerAnimation.position;
             this.sledPuller.walkAnimation.speedOld = internalPullerAnimation.speedOld;
-            Vec3 m = this.isControlledByLocalInstance() ? this.getDeltaMovement() : this.getSyncedMovement();
+            Vec3 m = this.isLocalInstanceAuthoritative() ? this.getDeltaMovement() : this.getSyncedMovement();
             boolean sit = m.lengthSqr() < 0.00001;
             if (this.sledPuller instanceof TamableAnimal tamableAnimal) {
                 if (tamableAnimal.isInSittingPose() != sit) {

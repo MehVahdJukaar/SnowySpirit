@@ -98,11 +98,11 @@ public class WreathHandler {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
         } else if (stack.getItem() instanceof ShearsItem && shearWreathOffDoor(pos, level)) {
             stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }

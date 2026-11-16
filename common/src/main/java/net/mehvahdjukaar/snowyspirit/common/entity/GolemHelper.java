@@ -43,7 +43,7 @@ public class GolemHelper {
         level.removeBlock(pumpkinPos, false);
         level.removeBlock(button, false);
         level.removeBlock(below, false);
-        golem.moveTo(pumpkinPos.getX() + 0.5, pumpkinPos.getY() + 0.05 - 1, pumpkinPos.getZ() + 0.5, dir.toYRot(), 0.0F);
+        golem.snapTo(pumpkinPos.getX() + 0.5, pumpkinPos.getY() + 0.05 - 1, pumpkinPos.getZ() + 0.5, dir.toYRot(), 0.0F);
         //onPlace doesnt know who placed it. same 5 blocks vanilla uses for the golem advancement
         if (placer == null) placer = serverLevel.getNearestPlayer(golem, 5);
         if (placer instanceof ServerPlayer serverPlayer) {
@@ -78,7 +78,7 @@ public class GolemHelper {
     }
 
     public static void trySpawningMongo(BlockState buttonState, Level level, BlockPos buttonPos, @Nullable Entity entity) {
-        if (level.isClientSide || !CommonConfigs.GINGERBREAD_MAN.get()) return;
+        if (level.isClientSide() || !CommonConfigs.GINGERBREAD_MAN.get()) return;
         BlockPos behind = buttonPos.relative(buttonState.getValue(GumdropButton.FACING).getOpposite());
         if (level.getBlockState(behind).is(ModTags.GINGERBREADS)) {
             var patternMatch = MONGO_PATTERN.get().find(level, behind);
@@ -91,7 +91,7 @@ public class GolemHelper {
                     clearBlocks(level, patternMatch);
 
                     BlockPos bottom = patternMatch.getBlock(patternMatch.getWidth() / 2, patternMatch.getHeight() - 1, 0).getPos();
-                    giant.moveTo(bottom.getX() + 0.5, bottom.getY() + 0.05, bottom.getZ() + 0.5, 0.0F, 0.0F);
+                    giant.snapTo(bottom.getX() + 0.5, bottom.getY() + 0.05, bottom.getZ() + 0.5, 0.0F, 0.0F);
                     level.addFreshEntity(giant);
 
                     if (entity instanceof ServerPlayer serverPlayer)

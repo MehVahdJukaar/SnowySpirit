@@ -12,7 +12,7 @@ import net.mehvahdjukaar.moonlight.api.set.wood.VanillaWoodTypes;
 import net.mehvahdjukaar.snowyspirit.SnowySpirit;
 import net.mehvahdjukaar.snowyspirit.reg.ModRegistry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.util.Collection;
@@ -44,7 +44,7 @@ public class ServerDynamicResourcesHandler extends DynamicServerResourceProvider
         builder.addEntries(ModRegistry.SLED_ITEMS.values());
         sink.addTag(builder, Registries.ITEM);
 
-        ResourceLocation templateId = SnowySpirit.res("sled_oak");
+        Identifier templateId = SnowySpirit.res("sled_oak");
         StaticResource oakUnlockAdvancement = StaticResource.getOrThrow(resourceManager,
                 ResType.ADVANCEMENTS.getPath(SnowySpirit.res("recipe/sled_oak")));
 

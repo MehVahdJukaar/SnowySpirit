@@ -19,7 +19,7 @@ import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -56,7 +56,7 @@ public class PlaceWreathTask extends Behavior<Villager> {
 
     @Override
     protected void start(ServerLevel pLevel, Villager pEntity, long pGameTime) {
-        this.cooldown = 8 * (10 + pLevel.random.nextInt(10)) + pLevel.random.nextInt(20);
+        this.cooldown = 8 * (10 + pLevel.getRandom().nextInt(10)) + pLevel.getRandom().nextInt(20);
         this.ticksSinceReached = 0;
         targetPos = getValidPlacementPos(pLevel, pEntity);
 

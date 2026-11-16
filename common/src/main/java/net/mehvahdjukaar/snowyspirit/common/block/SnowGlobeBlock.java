@@ -69,7 +69,7 @@ public class SnowGlobeBlock extends WaterBlock {
         } else {
             pLevel.setBlock(pPos, pState.setValue(SNOWING, true), 3);
             pLevel.scheduleTick(pPos, this, 50);
-            return InteractionResult.sidedSuccess(pLevel.isClientSide);
+            return InteractionResult.SUCCESS;
         }
     }
 

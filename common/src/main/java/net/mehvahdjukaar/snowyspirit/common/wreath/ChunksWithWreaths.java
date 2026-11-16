@@ -21,18 +21,18 @@ public class ChunksWithWreaths extends WorldSavedData {
             .xmap(longs -> {
                 ChunksWithWreaths data = new ChunksWithWreaths();
                 for (long l : longs.toArray()) {
-                    data.chunksWithWreaths.add(new ChunkPos(l));
+                    data.chunksWithWreaths.add(ChunkPos.unpack(l));
                 }
                 return data;
-            }, d -> d.chunksWithWreaths.stream().mapToLong(ChunkPos::toLong)).fieldOf("chunks").codec();
+            }, d -> d.chunksWithWreaths.stream().mapToLong(ChunkPos::pack)).fieldOf("chunks").codec();
     public static final StreamCodec<ByteBuf, ChunksWithWreaths> STREAM_CODEC = ByteBufCodecs.VAR_LONG
             .apply(ByteBufCodecs.list()).map(longs -> {
                 ChunksWithWreaths data = new ChunksWithWreaths();
                 for (long l : longs) {
-                    data.chunksWithWreaths.add(new ChunkPos(l));
+                    data.chunksWithWreaths.add(ChunkPos.unpack(l));
                 }
                 return data;
-            }, d -> d.chunksWithWreaths.stream().mapToLong(ChunkPos::toLong).boxed().toList());
+            }, d -> d.chunksWithWreaths.stream().mapToLong(ChunkPos::pack).boxed().toList());
 
     private final Set<ChunkPos> chunksWithWreaths = new HashSet<>();
 

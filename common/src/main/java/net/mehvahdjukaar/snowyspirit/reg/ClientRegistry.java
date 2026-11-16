@@ -11,11 +11,11 @@ import net.mehvahdjukaar.snowyspirit.integration.supp.SuppCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -68,7 +68,7 @@ public class ClientRegistry {
             ClientHelper.registerRenderType(v.get(), RenderType.cutout());
         }
 
-        ItemProperties.register(ModRegistry.GINGERBREAD_COOKIE.get(), ResourceLocation.parse("shape"),
+        ItemProperties.register(ModRegistry.GINGERBREAD_COOKIE.get(), Identifier.parse("shape"),
                 (stack, world, entity, s) -> (System.identityHashCode(stack) % 4) / 3f);
     }
 

@@ -30,7 +30,7 @@ public class GlowLightsBlockTile extends MimicBlockTile {
 
     public void acceptBlock(BlockState state) {
         this.mimic = state;
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             this.requestModelReload();
         } else {
             this.setChanged();

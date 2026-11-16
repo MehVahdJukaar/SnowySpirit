@@ -7,7 +7,7 @@ import net.mehvahdjukaar.snowyspirit.common.entity.ContainerHolderEntity;
 import net.mehvahdjukaar.snowyspirit.common.entity.SledEntity;
 import net.mehvahdjukaar.snowyspirit.configs.CommonConfigs;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -35,12 +35,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(IglooPieces.IglooPiece.class)
 public abstract class IglooPiecesMixin extends TemplateStructurePiece {
 
-    protected IglooPiecesMixin(StructurePieceType structurePieceType, int i, StructureTemplateManager structureTemplateManager, ResourceLocation resourceLocation, String string, StructurePlaceSettings structurePlaceSettings, BlockPos blockPos) {
+    protected IglooPiecesMixin(StructurePieceType structurePieceType, int i, StructureTemplateManager structureTemplateManager, Identifier resourceLocation, String string, StructurePlaceSettings structurePlaceSettings, BlockPos blockPos) {
         super(structurePieceType, i, structureTemplateManager, resourceLocation, string, structurePlaceSettings, blockPos);
     }
 
     @Shadow
-    private static StructurePlaceSettings makeSettings(Rotation pRotation, ResourceLocation pLocation) {
+    private static StructurePlaceSettings makeSettings(Rotation pRotation, Identifier pLocation) {
         return null;
     }
 
@@ -52,8 +52,8 @@ public abstract class IglooPiecesMixin extends TemplateStructurePiece {
 
         if (pRandom.nextFloat() < CommonConfigs.IGLOO_SLED_CHANCE.get() && CommonConfigs.SLEDS.get()) {
 
-            ResourceLocation resourcelocation = ResourceLocation.parse(this.templateName);
-            if (resourcelocation.equals(ResourceLocation.parse("igloo/top"))) {
+            Identifier resourcelocation = Identifier.parse(this.templateName);
+            if (resourcelocation.equals(Identifier.parse("igloo/top"))) {
 
 
                 StructurePlaceSettings structureplacesettings = makeSettings(this.placeSettings.getRotation(), resourcelocation);
@@ -71,7 +71,7 @@ public abstract class IglooPiecesMixin extends TemplateStructurePiece {
                         Item chest = CompatHandler.QUARK ? QuarkCompat.getSpruceChest() : Items.CHEST;
                         ContainerHolderEntity c = sledEntity.tryAddingChest(chest.getDefaultInstance());
                         if (c != null) {
-                            c.setLootTable(SnowySpirit.res("chests/igloo_sled"), level.random.nextLong());
+                            c.setLootTable(SnowySpirit.res("chests/igloo_sled"), level.getRandom().nextLong());
                         }
                         level.addFreshEntity(sledEntity);
                     });

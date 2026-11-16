@@ -11,15 +11,15 @@ import net.mehvahdjukaar.snowyspirit.SnowySpirit;
 import net.mehvahdjukaar.snowyspirit.common.entity.SledEntity;
 import net.mehvahdjukaar.snowyspirit.reg.ClientRegistry;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.DyeColor;
@@ -35,8 +35,8 @@ import java.util.stream.Stream;
 
 public class SledEntityRenderer extends EntityRenderer<SledEntity> {
 
-    private final Map<WoodType, ResourceLocation> textures;
-    private final Map<DyeColor, ResourceLocation> quiltTextures;
+    private final Map<WoodType, Identifier> textures;
+    private final Map<DyeColor, Identifier> quiltTextures;
     private final SledModel<SledEntity> model;
     private final SledModel<SledEntity> modelBamboo;
     private final QuiltModel<SledEntity> quiltModel;
@@ -79,7 +79,7 @@ public class SledEntityRenderer extends EntityRenderer<SledEntity> {
             poseStack.mulPose(Axis.ZP.rotationDegrees(zRot));
         }
 
-        ResourceLocation resourcelocation = this.getTextureLocation(sled);
+        Identifier resourcelocation = this.getTextureLocation(sled);
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
 
@@ -111,7 +111,7 @@ public class SledEntityRenderer extends EntityRenderer<SledEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(SledEntity sled) {
+    public Identifier getTextureLocation(SledEntity sled) {
         return this.textures.get(sled.getWoodType());
     }
 
@@ -267,7 +267,7 @@ public class SledEntityRenderer extends EntityRenderer<SledEntity> {
         float segment = index / (float) maxSegments;
         int i = (int) Mth.lerp(segment, blockLight0, blockLight1);
         int j = (int) Mth.lerp(segment, skyLight0, skyLight1);
-        int light = LightTexture.pack(i, j);
+        int light = LightCoordsUtil.pack(i, j);
         float darker = index % 2 == (flippedColors ? 1 : 0) ? 0.7F : 1.0F;
         //hardcoded colors 0.0
         float red = 0.5F * darker;

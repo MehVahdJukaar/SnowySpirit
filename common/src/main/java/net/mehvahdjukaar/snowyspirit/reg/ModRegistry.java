@@ -25,7 +25,7 @@ import net.mehvahdjukaar.snowyspirit.common.items.SledItem;
 import net.mehvahdjukaar.snowyspirit.common.wreath.ChunksWithWreaths;
 import net.mehvahdjukaar.snowyspirit.common.wreath.WreathData;
 import net.mehvahdjukaar.snowyspirit.integration.supp.SuppCompat;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -181,7 +181,7 @@ public class ModRegistry {
     public static final String GINGER_NAME = "ginger";
     public static final Supplier<Block> GINGER_CROP = regBlock(GINGER_NAME, () ->
             new GingerBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT)
-                    .noCollission()
+                    .noCollision()
                     .randomTicks()
                     .instabreak()
             ));
@@ -206,7 +206,7 @@ public class ModRegistry {
                                     .instabreak()
                                     .noOcclusion()
                                     .sound(SoundType.SLIME_BLOCK)
-                                    .noCollission(), c))));
+                                    .noCollision(), c))));
 
     public static final String GLOW_LIGHTS_NAME = "glow_lights";
     public static final Map<DyeColor, Supplier<Block>> GLOW_LIGHTS_BLOCKS = Util.make(() -> {
@@ -236,7 +236,7 @@ public class ModRegistry {
     private static Supplier<Block> regWallGlowLights(String name, DyeColor color) {
         return regBlock(name, () -> new GlowLightsWallBlock(color, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.NONE)
-                .noCollission()
+                .noCollision()
                 .noOcclusion()
                 .instabreak()
                 .ignitedByLava()
@@ -270,7 +270,7 @@ public class ModRegistry {
                     .ignitedByLava()
                     .noOcclusion()
                     .mapColor(MapColor.COLOR_GREEN)
-                    .sound(SoundType.VINE).strength(0.1f).noCollission()));
+                    .sound(SoundType.VINE).strength(0.1f).noCollision()));
 
 
     public static final String SNOW_GLOBE_NAME = "snow_globe";

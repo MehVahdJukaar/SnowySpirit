@@ -51,7 +51,7 @@ public class GingyCartwheelGoal extends Goal {
     }
 
     protected boolean canCartwheel() {
-        return !mob.isOrderedToSit() && !mob.isPassenger() && !mob.isVehicle() && mob.onGround() && !mob.isInWaterOrBubble();
+        return !mob.isOrderedToSit() && !mob.isPassenger() && !mob.isVehicle() && mob.onGround() && !mob.isInWater();
     }
 
     protected void randomizeSpinsAndSide() {

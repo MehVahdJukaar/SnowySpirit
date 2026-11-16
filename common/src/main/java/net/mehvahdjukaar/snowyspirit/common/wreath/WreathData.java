@@ -82,11 +82,11 @@ public class WreathData {
         //sync to clients
         ModRegistry.WREATH_CHUNK_DATA.sync(level.getChunkAt(pos));
         //tell clients to rebuild chunk
-        NetworkHelper.sendToAllClientPlayersTrackingChunk(level, new ChunkPos(pos),
+        NetworkHelper.sendToAllClientPlayersTrackingChunk(level, ChunkPos.containing(pos),
                 new ClientBoundMarkPosForRebuildMessage(pos));
         //mark as a chunk that has wreath on server
         if (PlatHelper.getPlatform().isFabric())
-            ModRegistry.WREATH_WORLD_DATA.getData(level).updateStatus(new ChunkPos(pos), wreathBlocks.isEmpty());
+            ModRegistry.WREATH_WORLD_DATA.getData(level).updateStatus(ChunkPos.containing(pos), wreathBlocks.isEmpty());
     }
 
     public boolean hasWreathsInSection(int minY, int maxY) {

@@ -124,7 +124,7 @@ public class GingyFollowOwnerGoal extends Goal {
         } else if (!this.canTeleportTo(new BlockPos(x, y, z))) {
             return false;
         } else {
-            this.tamable.moveTo(x + 0.5, y, z + 0.5, this.tamable.getYRot(), this.tamable.getXRot());
+            this.tamable.snapTo(x + 0.5, y, z + 0.5, this.tamable.getYRot(), this.tamable.getXRot());
             this.navigation.stop();
             return true;
         }
