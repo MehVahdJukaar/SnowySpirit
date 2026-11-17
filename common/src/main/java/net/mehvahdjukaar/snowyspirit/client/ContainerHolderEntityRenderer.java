@@ -5,54 +5,50 @@ import com.mojang.math.Axis;
 import net.mehvahdjukaar.snowyspirit.common.entity.ContainerHolderEntity;
 import net.mehvahdjukaar.snowyspirit.common.entity.SledEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.AbstractMinecartRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
-import java.util.Map;
 
-public class ContainerHolderEntityRenderer<T extends ContainerHolderEntity> extends EntityRenderer<T> {
+public class ContainerHolderEntityRenderer<T extends ContainerHolderEntity> extends EntityRenderer<T, ContainerHolderRenderState> {
 
-    private final BlockRenderDispatcher blockRenderer;
-    private final BlockEntityRenderDispatcher blockEntityRenderer;
-    private final Map<BlockState, BlockEntity> displayBlockEntities = new HashMap<>();
+    private final BlockModelResolver blockModelResolver;
 
     public ContainerHolderEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.4F;
-        this.blockRenderer = Minecraft.getInstance().getBlockRenderer();
-        this.blockEntityRenderer = Minecraft.getInstance().getBlockEntityRenderDispatcher();
+        this.blockModelResolver = context.getBlockModelResolver();
     }
 
     @Override
-    public void render(T entity, float yRot, float partialTicks, PoseStack poseStack, MultiBufferSource pBuffer, int pPackedLight) {
+    public ContainerHolderRenderState createRenderState() {
+        return new ContainerHolderRenderState();
+    }
 
+    @Override
+    public boolean shouldRender(T entity, Frustum culler, double camX, double camY, double camZ) {
         Entity vehicle = entity.getVehicle();
         if (vehicle == null || (vehicle.isLocalInstanceAuthoritative()
-                && Minecraft.getInstance().options.getCameraType().isFirstPerson())) return;
+                && Minecraft.getInstance().options.getCameraType().isFirstPerson())) return false;
+        return super.shouldRender(entity, culler, camX, camY, camZ);
+    }
 
-        poseStack.pushPose();
+    @Override
+    public void extractRenderState(T entity, ContainerHolderRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        Entity vehicle = entity.getVehicle();
 
         //hack cause I can't get the rotation to align. god darn. I spent so much time trying to get it to work so this wil have to do
-        float xRot = vehicle.getViewXRot(partialTicks);
-        yRot = vehicle.getViewYRot(partialTicks);
-
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yRot));
-        poseStack.mulPose(Axis.XN.rotationDegrees(xRot));
+        state.xRot = vehicle.getViewXRot(partialTicks);
+        state.yRot = vehicle.getViewYRot(partialTicks);
 
         float hurtTime = (float) entity.getHurtTime() - partialTicks;
         float damage = entity.getDamage() - partialTicks;
@@ -67,45 +63,39 @@ public class ContainerHolderEntityRenderer<T extends ContainerHolderEntity> exte
             }
         }
 
+        state.zRot = 0;
         if (hurtTime > 0.0F) {
             if (damage < 0.0F) {
                 damage = 0.0F;
             }
-            float zRot = Mth.sin(hurtTime) * hurtTime * damage / 10.0F * dir;
-            poseStack.mulPose(Axis.ZP.rotationDegrees(zRot));
+            state.zRot = Mth.sin(hurtTime) * hurtTime * damage / 10.0F * dir;
         }
 
+        this.blockModelResolver.update(state.displayBlockModel, entity.getDisplayState(), AbstractMinecartRenderer.BLOCK_DISPLAY_CONTEXT);
+    }
 
-        BlockState blockstate = entity.getDisplayState();
-        if (blockstate.getRenderShape() != RenderShape.INVISIBLE) {
+    @Override
+    public void submit(ContainerHolderRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        poseStack.pushPose();
+
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.yRot));
+        poseStack.mulPose(Axis.XN.rotationDegrees(state.xRot));
+        if (state.zRot != 0) {
+            poseStack.mulPose(Axis.ZP.rotationDegrees(state.zRot));
+        }
+
+        if (!state.displayBlockModel.isEmpty()) {
             poseStack.pushPose();
             float scale = 0.75F;
 
             poseStack.scale(scale, scale, scale);
             poseStack.translate(-0.5D, 0, -0.5D);
-            //poseStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
-            BlockEntity be = getDisplayBlockEntity(blockstate);
-            if (be == null || !this.blockEntityRenderer.renderItem(be, poseStack, pBuffer, pPackedLight, OverlayTexture.NO_OVERLAY)) {
-                blockRenderer.renderSingleBlock(blockstate, poseStack, pBuffer, pPackedLight, OverlayTexture.NO_OVERLAY);
-            }
+            state.displayBlockModel.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
         poseStack.popPose();
 
-    }
-
-    @Nullable
-    private BlockEntity getDisplayBlockEntity(BlockState state) {
-        if (state.getRenderShape() != RenderShape.ENTITYBLOCK_ANIMATED || !(state.getBlock() instanceof EntityBlock eb)) return null;
-        return displayBlockEntities.computeIfAbsent(state, s -> eb.newBlockEntity(BlockPos.ZERO, s));
-    }
-
-    /**
-     * Returns the location of an entity's texture.
-     */
-    @Override
-    public Identifier getTextureLocation(T pEntity) {
-        return TextureAtlas.LOCATION_BLOCKS;
+        super.submit(state, poseStack, collector, camera);
     }
 
 }

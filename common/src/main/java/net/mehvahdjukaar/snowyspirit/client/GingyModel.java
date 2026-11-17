@@ -8,31 +8,17 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 
-public class GingyModel extends HumanoidModel<GingyEntity> {
+public class GingyModel extends HumanoidModel<GingyRenderState> {
 
     public static final float HOP_TICKS = 5;
 
     private final ModelPart bodyEaten;
     private final float scale;
-    private float cartwheelWeight;
 
     public GingyModel(ModelPart modelPart, float scale) {
         super(modelPart);
         this.bodyEaten = modelPart.getChild("body_eaten");
         this.scale = scale;
-    }
-
-    @Override
-    public void prepareMobModel(GingyEntity entity, float limbSwing, float limbSwingAmount, float partialTick) {
-        super.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-
-        int b = entity.getBodyIntegrity().ordinal();
-        this.leftArm.visible = b < 1;
-        this.rightArm.visible = b < 2;
-        this.head.visible = b < 3;
-        this.body.visible = b < 4;
-        this.bodyEaten.visible = !this.body.visible;
-        this.cartwheelWeight = cartwheelPoseWeight(entity.getCartwheelProgress(partialTick));
     }
 
     public static float cartwheelPoseWeight(float progress) {
@@ -45,21 +31,24 @@ public class GingyModel extends HumanoidModel<GingyEntity> {
     }
 
     @Override
-    public void setupAnim(GingyEntity entity, float walkAnimation, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.yRot = netHeadYaw * Mth.DEG_TO_RAD;
-        this.head.xRot = headPitch * Mth.DEG_TO_RAD;
+    public void setupAnim(GingyRenderState state) {
+        //super.setupAnim(state);
+        this.resetPose();
 
-        boolean flyingTicks = entity.getFallFlyingTicks() > 4;
-        float f = 1.0F;
-        if (flyingTicks) {
-            f = (float) entity.getDeltaMovement().lengthSqr();
-            f /= 0.2F;
-            f *= f * f;
-        }
+        int b = state.bodyIntegrity;
+        this.leftArm.visible = b < 1;
+        this.rightArm.visible = b < 2;
+        this.head.visible = b < 3;
+        this.body.visible = b < 4;
+        this.bodyEaten.visible = !this.body.visible;
 
-        if (f < 1.0F) {
-            f = 1.0F;
-        }
+        float walkAnimation = state.walkAnimationPos;
+        float limbSwingAmount = state.walkAnimationSpeed;
+        float ageInTicks = state.ageInTicks;
+        float cartwheelWeight = cartwheelPoseWeight(state.cartwheelProgress);
+
+        this.head.yRot = state.yRot * Mth.DEG_TO_RAD;
+        this.head.xRot = state.xRot * Mth.DEG_TO_RAD;
 
         float period = GingyEntity.walkCyclePeriod(scale);
         float angle = walkAnimation * (Mth.TWO_PI / period);
@@ -72,8 +61,8 @@ public class GingyModel extends HumanoidModel<GingyEntity> {
 
         this.head.zRot = walkCycleClamped * 0.3f;
 
-        this.rightArm.yRot = walkCycleClamped * armSwingPower / f;
-        this.leftArm.yRot = walkCycleClamped * armSwingPower / f;
+        this.rightArm.yRot = walkCycleClamped * armSwingPower;
+        this.leftArm.yRot = walkCycleClamped * armSwingPower;
 
         float multiplier = 1.6f * Mth.clamp(1 - limbSwingAmount * 4, 0, 1);
         float zRot = multiplier * (Mth.cos(ageInTicks * 0.09F) * 0.05F);
@@ -83,8 +72,8 @@ public class GingyModel extends HumanoidModel<GingyEntity> {
         this.leftArm.xRot = 0.005F;
 
 
-        this.rightLeg.xRot = cos * legSwing / f;
-        this.leftLeg.xRot = -cos * legSwing / f;
+        this.rightLeg.xRot = cos * legSwing;
+        this.leftLeg.xRot = -cos * legSwing;
 
         this.rightLeg.yRot = 0.005F;
         this.leftLeg.yRot = -0.005F;
@@ -107,7 +96,7 @@ public class GingyModel extends HumanoidModel<GingyEntity> {
             this.head.zRot *= 1 - w;
         }
 
-        if (this.riding || entity.isOrderedToSit()) {
+        if (state.isPassenger || state.orderedToSit) {
             this.rightLeg.xRot = -Mth.HALF_PI + 0.05f;
             this.rightLeg.yRot = 0.31415927F;
             this.rightLeg.zRot = 0.07853982F;
@@ -115,11 +104,6 @@ public class GingyModel extends HumanoidModel<GingyEntity> {
             this.leftLeg.yRot = -0.31415927F;
             this.leftLeg.zRot = -0.07853982F;
         }
-    }
-
-    @Override
-    protected Iterable<ModelPart> bodyParts() {
-        return ImmutableList.of(this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg, this.bodyEaten);
     }
 
     public static LayerDefinition createBodyLayer() {

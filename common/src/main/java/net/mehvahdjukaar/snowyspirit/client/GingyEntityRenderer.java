@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class GingyEntityRenderer extends HumanoidMobRenderer<GingyEntity, GingyModel> {
+public class GingyEntityRenderer extends HumanoidMobRenderer<GingyEntity, GingyRenderState, GingyModel> {
 
     private static final Map<DyeColor, Identifier> GINGY_TEXTURES =
             Arrays.stream(DyeColor.values()).collect(Collectors.toMap(Function.identity(), d ->
@@ -30,40 +30,56 @@ public class GingyEntityRenderer extends HumanoidMobRenderer<GingyEntity, GingyM
     }
 
     @Override
-    protected void scale(GingyEntity livingEntity, PoseStack matrixStack, float partialTickTime) {
-        matrixStack.scale(this.scale, this.scale, this.scale);
+    public GingyRenderState createRenderState() {
+        return new GingyRenderState();
     }
 
     @Override
-    protected float getFlipDegrees(GingyEntity livingEntity) {
+    public void extractRenderState(GingyEntity entity, GingyRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.color = entity.getColor();
+        state.bodyIntegrity = entity.getBodyIntegrity().ordinal();
+        state.cartwheelProgress = entity.getCartwheelProgress(partialTicks);
+        state.cartwheelRight = entity.isCartwheelRight();
+        state.cartwheelSpinCount = entity.getCartwheelSpinCount();
+        state.forwardDeathAnim = entity.isForwardDeathAnim();
+        state.orderedToSit = entity.isOrderedToSit();
+    }
+
+    @Override
+    protected void scale(GingyRenderState state, PoseStack poseStack) {
+        poseStack.scale(this.scale, this.scale, this.scale);
+    }
+
+    @Override
+    protected float getFlipDegrees() {
         return 0;
     }
 
     @Override
-    public Identifier getTextureLocation(GingyEntity entity) {
-        return GINGY_TEXTURES.get(entity.getColor());
+    public Identifier getTextureLocation(GingyRenderState state) {
+        return GINGY_TEXTURES.get(state.color);
     }
 
     @Override
-    protected void setupRotations(GingyEntity entity, PoseStack poseStack, float bob,
-                                  float yBodyRot, float partialTicks, float scale) {
-        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTicks, this.scale);
+    protected void setupRotations(GingyRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
+        super.setupRotations(state, poseStack, bodyRot, this.scale);
 
         // dealth anim
-        if (entity.deathTime > 0) {
-            float f = ((float) entity.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F;
+        if (state.deathTime > 0) {
+            float f = (state.deathTime - 1.0F) / 20.0F * 1.6F;
             f = Mth.sqrt(f);
             if (f > 1.0F) {
                 f = 1.0F;
             }
-            int deg = entity.isForwardDeathAnim() ? -90 : 90;
+            int deg = state.forwardDeathAnim ? -90 : 90;
             poseStack.mulPose(Axis.XP.rotationDegrees(f * deg));
         }
 
-        float cartwheel = entity.getCartwheelProgress(partialTicks);
+        float cartwheel = state.cartwheelProgress;
         if (cartwheel > 0) {
             float spin = (1 - Mth.cos(Mth.PI * cartwheel)) / 2;
-            float angle = (entity.isCartwheelRight() ? -Mth.TWO_PI : Mth.TWO_PI) * entity.getCartwheelSpinCount() * spin;
+            float angle = (state.cartwheelRight ? -Mth.TWO_PI : Mth.TWO_PI) * state.cartwheelSpinCount * spin;
             float center = 9 / 16f;
             // splayed legs sit it a bit lower
             float pivot = Mth.lerp(GingyModel.cartwheelPoseWeight(cartwheel), center, GingyEntity.CARTWHEEL_RADIUS);
@@ -72,17 +88,17 @@ public class GingyEntityRenderer extends HumanoidMobRenderer<GingyEntity, GingyM
             poseStack.translate(0, -center * this.scale, 0);
         }
 
-        float period = GingyEntity.walkCyclePeriod(scale);
+        float period = GingyEntity.walkCyclePeriod(entityScale);
         float limbSwingAmount = 0.0F;
         float walkAnim = 0.0F;
-        boolean orderedToSit = entity.isOrderedToSit();
+        boolean orderedToSit = state.orderedToSit;
         if (orderedToSit) {
             poseStack.translate(0, -0.25, 0);
         }
-        if (!orderedToSit && entity.isAlive()) {
-            limbSwingAmount = entity.walkAnimation.speed(partialTicks);
-            walkAnim = entity.walkAnimation.position(partialTicks);
-            if (entity.isBaby()) {
+        if (!orderedToSit) {
+            limbSwingAmount = state.walkAnimationSpeed;
+            walkAnim = state.walkAnimationPos;
+            if (state.isBaby) {
                 walkAnim *= 3.0F;
             }
 
@@ -99,7 +115,7 @@ public class GingyEntityRenderer extends HumanoidMobRenderer<GingyEntity, GingyM
             float notCartwheeling = 1 - GingyModel.cartwheelPoseWeight(cartwheel);
 
             float hop = GingyModel.hopWeight(limbSwingAmount, this.scale);
-            float hopAngle = bob * (Mth.PI / GingyModel.HOP_TICKS);
+            float hopAngle = state.ageInTicks * (Mth.PI / GingyModel.HOP_TICKS);
             float hopHeight = 2.5f / 16 * this.scale * hop * notCartwheeling;
             poseStack.translate(0, Mth.abs(Mth.sin(hopAngle)) * hopHeight, 0);
 
