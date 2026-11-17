@@ -4,6 +4,7 @@ accessWidener	v2	official
 
 accessible field net/minecraft/world/entity/WalkAnimationState position F
 accessible field net/minecraft/world/entity/WalkAnimationState speedOld F
+accessible method net/minecraft/world/entity/animal/fox/Fox trusts (Lnet/minecraft/world/entity/LivingEntity;)Z
 
 #collide
 extendable method net/minecraft/world/entity/Entity collide (Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;
