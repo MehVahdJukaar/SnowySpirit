@@ -3,6 +3,7 @@ package net.mehvahdjukaar.snowyspirit.common.ai;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.snowyspirit.common.entity.GingyEntity;
 import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -59,11 +60,12 @@ public class GingyCartwheelAttackGoal extends GingyCartwheelGoal {
 
         float reach = mob.getBbHeight() / 4;
         AABB box = mob.getBoundingBox().inflate(reach, 0, reach);
+        ServerLevel level = getServerLevel(mob);
 
         for(LivingEntity le : mob.level().getEntitiesOfClass(LivingEntity.class, box)) {
-            boolean enemy = le == target || GingyEntity.TARGET_SELECTOR.test(le);
+            boolean enemy = le == target || GingyEntity.TARGET_SELECTOR.test(le, level);
             if(enemy && alreadyHit.add(le)) {
-                mob.doCartwheelHurtTarget(le);
+                mob.doCartwheelHurtTarget(level, le);
             }
         }
     }

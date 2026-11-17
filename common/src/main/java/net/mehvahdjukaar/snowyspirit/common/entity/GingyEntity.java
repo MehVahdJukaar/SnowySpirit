@@ -12,11 +12,12 @@ import net.mehvahdjukaar.snowyspirit.reg.ModTags;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -41,18 +43,19 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Predicate;
 
 public class GingyEntity extends AbstractGolem implements OwnableEntity {
-    protected static final EntityDataAccessor<Optional<UUID>> DATA_OWNER_UUID = SynchedEntityData.defineId(GingyEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNER_UUID = SynchedEntityData.defineId(GingyEntity.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     protected static final EntityDataAccessor<Byte> DATA_FLAGS = SynchedEntityData.defineId(GingyEntity.class, EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(GingyEntity.class, EntityDataSerializers.INT);
 
-    public static final Predicate<LivingEntity> TARGET_SELECTOR = (entity) -> entity.getType().is(ModTags.GINGY_TARGETS);
+    public static final TargetingConditions.Selector TARGET_SELECTOR = (entity, level) -> entity.is(ModTags.GINGY_TARGETS);
 
     //from 70-77. these are one shot so not using entity data.. maybe i should.
     private static final byte CARTWHEEL_EVENT = 70;
@@ -106,41 +109,34 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         DyeColor d = getColor();
-        compound.putInt("Color", d.getId());
-        if (this.getOwnerUUID() != null) {
-            compound.putUUID("Owner", this.getOwnerUUID());
-        }
-        compound.putBoolean("Sitting", this.isOrderedToSit());
+        output.putInt("Color", d.getId());
+        EntityReference.store(this.getOwnerReference(), output, "Owner");
+        output.putBoolean("Sitting", this.isOrderedToSit());
         BodyIntegrity bodyIntegrity = this.getBodyIntegrity();
         if (bodyIntegrity != BodyIntegrity.FULL) {
-            compound.putInt("Bites", bodyIntegrity.ordinal());
+            output.putInt("Bites", bodyIntegrity.ordinal());
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        UUID uUID;
-        if (compound.hasUUID("Owner")) {
-            uUID = compound.getUUID("Owner");
-            this.setOwnerUUID(uUID);
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        EntityReference<LivingEntity> owner = EntityReference.readWithOldOwnerConversion(input, "Owner", this.level());
+        if (owner != null) {
+            this.entityData.set(DATA_OWNER_UUID, Optional.of(owner));
         }
-        if (compound.contains("Color", 99)) {
-            this.setColor(DyeColor.byId(compound.getInt("Color")));
-        }
-        this.setOrderedToSit(compound.getBoolean("Sitting"));
+        input.getInt("Color").ifPresent(c -> this.setColor(DyeColor.byId(c)));
+        this.setOrderedToSit(input.getBooleanOr("Sitting", false));
 
-        if (compound.contains("Bites", 99)) {
-            this.setBodyIntegrity(BodyIntegrity.values()[(compound.getInt("Bites"))]);
-        }
+        input.getInt("Bites").ifPresent(b -> this.setBodyIntegrity(BodyIntegrity.values()[b]));
     }
 
 
     @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnGroupData) {
         this.setColor(DyeColor.values()[level.getRandom().nextInt(DyeColor.values().length)]);
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
@@ -255,14 +251,14 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     }
 
     @Override
-    protected float tickHeadTurn(float yRot, float animStep) {
+    protected void tickHeadTurn(float yBodyRotT) {
         if (bodyLockTicks > 0) bodyLockTicks--;
         //body control would drag it back towards head while cartwheel goal turns it
         if (bodyLockTicks > 0 || isCartwheeling()) {
             this.yBodyRot = this.getYRot();
-            return animStep;
+            return;
         }
-        return super.tickHeadTurn(yRot, animStep);
+        super.tickHeadTurn(yBodyRotT);
     }
 
     //bigger ones spin slower, like a pendulum
@@ -296,13 +292,19 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
         return (this.tickCount - cartwheelStart + partialTicks) / getCartwheelDuration();
     }
 
-    @Nullable
-    public UUID getOwnerUUID() {
+    @Override
+    public @Nullable EntityReference<LivingEntity> getOwnerReference() {
         return this.entityData.get(DATA_OWNER_UUID).orElse(null);
     }
 
+    @Nullable
+    public UUID getOwnerUUID() {
+        var ref = this.getOwnerReference();
+        return ref == null ? null : ref.getUUID();
+    }
+
     public void setOwnerUUID(@Nullable UUID uuid) {
-        this.entityData.set(DATA_OWNER_UUID, Optional.ofNullable(uuid));
+        this.entityData.set(DATA_OWNER_UUID, Optional.ofNullable(uuid).map(EntityReference::of));
     }
 
     @Override
@@ -315,7 +317,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     }
 
     @Override
-    public boolean isAlliedTo(Entity entity) {
+    protected boolean considersEntityAsAlly(Entity entity) {
         LivingEntity livingEntity = this.getOwner();
         if (entity == livingEntity) {
             return true;
@@ -323,13 +325,13 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
         if (livingEntity != null) {
             return livingEntity.isAlliedTo(entity);
         }
-        return super.isAlliedTo(entity);
+        return super.considersEntityAsAlly(entity);
     }
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!this.level().isClientSide() && this.level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES) && this.getOwner() instanceof ServerPlayer) {
-            this.getOwner().sendSystemMessage(this.getCombatTracker().getDeathMessage());
+        if (this.level() instanceof ServerLevel sl && sl.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES) && this.getOwner() instanceof ServerPlayer sp) {
+            sp.sendSystemMessage(this.getCombatTracker().getDeathMessage());
         }
 
         super.die(damageSource);
@@ -380,7 +382,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
             if (itemStack.is(Items.MILK_BUCKET)) {
                 if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
-                    Utils.swapItem(player, hand, itemStack, Items.MILK_BUCKET.getCraftingRemainingItem().getDefaultInstance());
+                    Utils.swapItem(player, hand, itemStack, new ItemStack(Items.BUCKET));
                 }
                 this.addEffect(new MobEffectInstance(MobEffects.POISON, 900));
                 if (player.isCreative() || !this.isInvulnerable()) {
@@ -405,7 +407,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
                 }
                 this.playSound(ModRegistry.GINGERBREAD_BLOCK.get().defaultBlockState()
                                 .getSoundType().getBreakSound(), 1, 1.2f);
-                player.playSound(player.getEatingSound(ModRegistry.GINGERBREAD_COOKIE.get().getDefaultInstance()));
+                player.playSound(SoundEvents.GENERIC_EAT.value());
                 player.getFoodData().eat(1, 0.1F);
                 level.gameEvent(player, GameEvent.EAT, this.blockPosition());
                 //TODO: make this whole logic server side and use entity event here so other players can see this
@@ -433,7 +435,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     //vanilla caps it at 1 so anything faster than 0.25 b/t slides
     @Override
     protected void updateWalkAnimation(float distance) {
-        this.walkAnimation.update(distance * 4, 0.4f);
+        this.walkAnimation.update(distance * 4, 0.4f, 1);
     }
 
     @Override
@@ -442,22 +444,22 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        if (super.doHurtTarget(entity)) {
+    public boolean doHurtTarget(ServerLevel level, Entity entity) {
+        if (super.doHurtTarget(level, entity)) {
             this.healFromEating(entity);
         }
         return false;
     }
 
     private void healFromEating(Entity victim) {
-        if (victim.getType().is(ModTags.GINGY_TARGETS)) {
+        if (victim.is(ModTags.GINGY_TARGETS)) {
             this.heal(0.1f);
         }
     }
 
-    public void doCartwheelHurtTarget(LivingEntity target) {
+    public void doCartwheelHurtTarget(ServerLevel level, LivingEntity target) {
         float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        if (target.hurt(this.damageSources().mobAttack(this), damage)) {
+        if (target.hurtServer(level, this.damageSources().mobAttack(this), damage)) {
             this.setLastHurtMob(target);
             this.healFromEating(target);
         }
