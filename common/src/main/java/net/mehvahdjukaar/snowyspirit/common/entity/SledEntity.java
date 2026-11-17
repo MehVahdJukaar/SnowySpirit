@@ -15,9 +15,6 @@ import net.mehvahdjukaar.snowyspirit.configs.CommonConfigs;
 import net.mehvahdjukaar.snowyspirit.reg.ModRegistry;
 import net.mehvahdjukaar.snowyspirit.reg.ModTags;
 import net.minecraft.util.BlockUtil;
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -47,7 +44,6 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.PowderSnowBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -489,7 +485,8 @@ public class SledEntity extends Entity implements IControllableVehicle {
         //always move. if movement is zero it still has some calculations to do for wolf and hitbox
         this.move(MoverType.SELF, this.getDeltaMovement());
 
-        this.checkInsideBlocks();
+        // this.applyEffectsFromBlocks(this.oldPosition(), this.position());
+        this.applyEffectsFromBlocks();
 
         this.pickUpOrPushNearbyEntities();
 
@@ -558,39 +555,6 @@ public class SledEntity extends Entity implements IControllableVehicle {
         this.spawnTrailParticles(movement, horizontalSpeed);
     }
 
-    //hardcoded to ignore powder snow
-    @Override
-    protected void checkInsideBlocks() {
-        AABB aabb = this.getBoundingBox();
-        BlockPos blockpos = BlockPos.containing(aabb.minX + 0.001D, aabb.minY + 0.001D, aabb.minZ + 0.001D);
-        BlockPos blockpos1 = BlockPos.containing(aabb.maxX - 0.001D, aabb.maxY - 0.001D, aabb.maxZ - 0.001D);
-        Level level = this.level();
-        if (level.hasChunksAt(blockpos, blockpos1)) {
-            BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
-
-            for (int i = blockpos.getX(); i <= blockpos1.getX(); ++i) {
-                for (int j = blockpos.getY(); j <= blockpos1.getY(); ++j) {
-                    for (int k = blockpos.getZ(); k <= blockpos1.getZ(); ++k) {
-                        blockPos.set(i, j, k);
-                        BlockState blockstate = level.getBlockState(blockPos);
-                        if (!(blockstate.getBlock() instanceof PowderSnowBlock)) {
-                            try {
-                                blockstate.entityInside(level, blockPos, this);
-                                this.onInsideBlock(blockstate);
-                            } catch (Exception throwable) {
-                                CrashReport crashreport = CrashReport.forThrowable(throwable, "Colliding entity with block");
-                                CrashReportCategory crashreportcategory = crashreport.addCategory("Block being collided with");
-                                CrashReportCategory.populateBlockDetails(crashreportcategory, level, blockPos, blockstate);
-                                throw new ReportedException(crashreport);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-
     private void spawnTrailParticles(Vec3 movement, double horizontalSpeed) {
         if (!this.groundStatus.onSnow() || !this.onGround()) return;
         Level level = level();
@@ -641,13 +605,13 @@ public class SledEntity extends Entity implements IControllableVehicle {
     }
 
     @Override
-    protected @NotNull AABB makeBoundingBox() {
+    protected @NotNull AABB makeBoundingBox(Vec3 position) {
         float additionalY = this.getAdditionalY();
         if (additionalY > 0) {
             //is this needed on server side? cant we yeet that additiona y data?
-            return super.makeBoundingBox().expandTowards(0, additionalY, 0);
+            return super.makeBoundingBox(position).expandTowards(0, additionalY, 0);
         }
-        return super.makeBoundingBox();
+        return super.makeBoundingBox(position);
     }
 
     /**
@@ -933,7 +897,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
     //TOdo:cleanup
     //this is only called by one player on server so any state change needs to be notified
     @Override
-    public InteractionResult interact(Player player, InteractionHand pHand) {
+    public InteractionResult interact(Player player, InteractionHand pHand, Vec3 location) {
         if (!player.isSecondaryUseActive()) {
             ItemStack stack = player.getItemInHand(pHand);
             //carpet
@@ -967,7 +931,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
                 if (found != null) {
                     //discards non-owned animals
                     boolean owned = (found instanceof TamableAnimal ta && ta.getOwner() == player) ||
-                            found instanceof Fox fox && fox.trusts(player.getUUID());
+                            found instanceof Fox fox && fox.trusts(player);
                     if (owned && this.tryConnectingPuller(found)) {
                         this.playSound(SoundEvents.LEAD_TIED, 1.0F, 1.0F);
                         if (this.chest != null && player instanceof ServerPlayer sp) {
@@ -1313,7 +1277,7 @@ public class SledEntity extends Entity implements IControllableVehicle {
                 speed = 1.0F;
             }
             //sets the 2 equal. dont ask why, updating it normally causes jitter. not updating it makes it not animate...
-            internalPullerAnimation.update(speed, 0.4f);
+            internalPullerAnimation.update(speed, 0.4f, 1);
             this.sledPuller.walkAnimation.setSpeed(internalPullerAnimation.speed());
             this.sledPuller.walkAnimation.position = internalPullerAnimation.position;
             this.sledPuller.walkAnimation.speedOld = internalPullerAnimation.speedOld;

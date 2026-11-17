@@ -1,19 +1,14 @@
 package net.mehvahdjukaar.snowyspirit.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.mehvahdjukaar.snowyspirit.common.entity.SledEntity;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 
-public class SledModel<T extends SledEntity> extends EntityModel<T> {
-
-    private final ModelPart sled;
+public class SledModel extends EntityModel<SledRenderState> {
 
     public SledModel(ModelPart root) {
-        this.sled = root.getChild("sled");
+        super(root);
     }
 
     public static LayerDefinition createMesh() {
@@ -67,16 +62,6 @@ public class SledModel<T extends SledEntity> extends EntityModel<T> {
                 PartPose.offsetAndRotation(0.0F, -1.5F, -4.5F, 1.5708F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 128, 32);
-    }
-
-    @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
-    }
-
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        sled.render(poseStack, buffer, packedLight, packedOverlay);
     }
 
 }
