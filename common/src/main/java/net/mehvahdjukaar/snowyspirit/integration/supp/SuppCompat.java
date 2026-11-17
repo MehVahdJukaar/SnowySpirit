@@ -87,12 +87,12 @@ public class SuppCompat {
 
     private static Supplier<Block> regRoped(String name, DyeColor color) {
         return net.mehvahdjukaar.snowyspirit.reg.ModRegistry.regBlock(name,
-                () -> new RopedGlowLightsBlock(color, BlockBehaviour.Properties.ofFullCopy(Blocks.BROWN_WOOL)
+                p -> new RopedGlowLightsBlock(color, p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BROWN_WOOL)
                         .strength(0.25f)
                         .speedFactor(0.7f)
                         .noOcclusion()
                         .noLootTable()
-                        .lightLevel(s -> 6)));
+                        .lightLevel(s -> 6));
     }
 
     public static boolean placeOnRope(UseOnContext context, DyeColor color) {

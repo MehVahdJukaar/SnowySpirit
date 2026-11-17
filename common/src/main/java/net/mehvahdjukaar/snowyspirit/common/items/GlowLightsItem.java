@@ -32,8 +32,8 @@ public class GlowLightsItem extends BlockItem {
 
     private final Block wallBlock;
 
-    public GlowLightsItem(Block block, Block wallBlock) {
-        super(block, new Properties());
+    public GlowLightsItem(Block block, Block wallBlock, Properties properties) {
+        super(block, properties);
         this.wallBlock = wallBlock;
     }
 

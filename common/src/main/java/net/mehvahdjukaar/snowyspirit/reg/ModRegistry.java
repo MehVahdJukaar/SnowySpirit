@@ -26,6 +26,9 @@ import net.mehvahdjukaar.snowyspirit.common.wreath.ChunksWithWreaths;
 import net.mehvahdjukaar.snowyspirit.common.wreath.WreathData;
 import net.mehvahdjukaar.snowyspirit.integration.supp.SuppCompat;
 import net.minecraft.util.Util;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,6 +37,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -67,8 +71,9 @@ public class ModRegistry {
         for (WoodType wood : WoodTypeRegistry.INSTANCE) {
             if (wood.canBurn() || CompatHandler.BOATLOAD) {
                 String name = wood.getVariantId(SLED_NAME);
-                SledItem item = new SledItem(wood);
-                event.register(SnowySpirit.res(name), item);
+                Identifier id = SnowySpirit.res(name);
+                SledItem item = new SledItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)), wood);
+                event.register(id, item);
                 SLED_ITEMS.put(wood, item);
                 wood.addChild(SLED_NAME, item);
             }
@@ -110,7 +115,7 @@ public class ModRegistry {
                     .clientTrackingRange(10));
 
     public static final Supplier<SpawnEggItem> GINGERBREAD_GOLEM_EGG = regItem("gingerbread_golem_spawn_egg",
-            () -> PlatHelper.newSpawnEgg(GINGERBREAD_GOLEM, 0xb96d15, 0xe6ebe3, new Item.Properties()));
+            p -> PlatHelper.newSpawnEgg(GINGERBREAD_GOLEM, 0xb96d15, 0xe6ebe3, p));
 
     public static final String SLED_NAME = "sled";
     public static final Supplier<EntityType<SledEntity>> SLED = regEntity(SLED_NAME,
@@ -128,71 +133,68 @@ public class ModRegistry {
 
     public static final Map<WoodType, SledItem> SLED_ITEMS = new LinkedHashMap<>();
 
-    public static final Supplier<Block> CANDY_CANE_BLOCK = regWithItem("candy_cane_block", () ->
-            new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE)
+    public static final Supplier<Block> CANDY_CANE_BLOCK = regWithItem("candy_cane_block", RotatedPillarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE)
                     .mapColor(MapColor.COLOR_PINK)
-                    .requiresCorrectToolForDrops().strength(1.5F).sound(SoundType.CALCITE)));
+                    .requiresCorrectToolForDrops().strength(1.5F).sound(SoundType.CALCITE));
 
     public static final String CANDY_CANE_NAME = "candy_cane";
-    public static final Supplier<Item> CANDY_CANE = regItem(CANDY_CANE_NAME,
-            () -> new CandyCaneItem(new Item.Properties()
-                    .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.4f).build())));
+    public static final Supplier<Item> CANDY_CANE = regItem(CANDY_CANE_NAME, CandyCaneItem::new, new Item.Properties()
+            .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.4f).build()));
 
-    public static final Supplier<Item> GINGERBREAD_COOKIE = regItem("gingerbread_cookie",
-            () -> new Item(new Item.Properties()
-                    .food(new FoodProperties.Builder().nutrition(1).fast().saturationModifier(0.4f).build())));
+    public static final Supplier<Item> GINGERBREAD_COOKIE = regItem("gingerbread_cookie", Item::new, new Item.Properties()
+            .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.4f).build(),
+                    Consumables.defaultFood().consumeSeconds(0.8f).build()));
 
     public static final String EGGNOG_NAME = "eggnog";
     public static final Supplier<Item> EGGNOG = regItem(EGGNOG_NAME, EggnogItem::new);
 
     public static final String WINTER_DISC_NAME = "music_disc_a_carol";
-    public static final Supplier<Item> WINTER_DISC = regItem(WINTER_DISC_NAME,
-            () -> new Item(new Item.Properties()
-                    .rarity(Rarity.RARE)
-                    .jukeboxPlayable(ModSounds.WINTER_DISC_JUKEBOX)
-                    .stacksTo(1)));
+    public static final Supplier<Item> WINTER_DISC = regItem(WINTER_DISC_NAME, Item::new, new Item.Properties()
+            .rarity(Rarity.RARE)
+            .jukeboxPlayable(ModSounds.WINTER_DISC_JUKEBOX)
+            .stacksTo(1));
 
-    public static final Supplier<Block> GINGERBREAD_BLOCK = regWithItem("gingerbread", () ->
-            new Block(BlockBehaviour.Properties.of()
+    public static final Supplier<Block> GINGERBREAD_BLOCK = regWithItem("gingerbread", Block::new,
+            () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_ORANGE)
-                    .sound(ModSounds.GINGERBREAD).strength(1F)));
+                    .sound(ModSounds.GINGERBREAD).strength(1F));
 
     //slab
-    public static final Supplier<Block> GINGERBREAD_STAIRS = regWithItem("gingerbread_stairs", () -> new ModStairBlock(
-            GINGERBREAD_BLOCK, BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get())));
+    public static final Supplier<Block> GINGERBREAD_STAIRS = regWithItem("gingerbread_stairs",
+            p -> new ModStairBlock(GINGERBREAD_BLOCK, p), () -> BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get()));
 
     //slab
-    public static final Supplier<Block> GINGERBREAD_SLAB = regWithItem("gingerbread_slab", () -> new SlabBlock(
-            BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get())));
+    public static final Supplier<Block> GINGERBREAD_SLAB = regWithItem("gingerbread_slab", SlabBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get()));
 
-    public static final Supplier<Block> GINGERBREAD_FROSTED_BLOCK = regWithItem("gingerbread_frosted", () ->
-            new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get())));
+    public static final Supplier<Block> GINGERBREAD_FROSTED_BLOCK = regWithItem("gingerbread_frosted", RotatedPillarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get()));
 
-    public static final Supplier<Block> GINGERBREAD_DOOR = regWithItem("gingerbread_door", () ->
-            new DoorBlock(GINGER_TYPE, BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get())));
+    public static final Supplier<Block> GINGERBREAD_DOOR = regWithItem("gingerbread_door",
+            p -> new DoorBlock(GINGER_TYPE, p), () -> BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get()));
 
-    public static final Supplier<Block> GINGERBREAD_TRAPDOOR = regWithItem("gingerbread_trapdoor", () ->
-            new TrapDoorBlock(GINGER_TYPE, BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get())));
+    public static final Supplier<Block> GINGERBREAD_TRAPDOOR = regWithItem("gingerbread_trapdoor",
+            p -> new TrapDoorBlock(GINGER_TYPE, p), () -> BlockBehaviour.Properties.ofFullCopy(GINGERBREAD_BLOCK.get()));
 
 
-    public static final Supplier<Block> GINGER_WILD = regWithItem("wild_ginger", () -> new WildGingerBlock(
-            BlockBehaviour.Properties.ofFullCopy(Blocks.TALL_GRASS)));
+    public static final Supplier<Block> GINGER_WILD = regWithItem("wild_ginger", WildGingerBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.TALL_GRASS));
 
     public static final String GINGER_NAME = "ginger";
-    public static final Supplier<Block> GINGER_CROP = regBlock(GINGER_NAME, () ->
-            new GingerBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT)
+    public static final Supplier<Block> GINGER_CROP = regBlock(GINGER_NAME, GingerBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT)
                     .noCollision()
                     .randomTicks()
                     .instabreak()
-            ));
+    );
     public static final Supplier<Item> GINGER_FLOWER = regItem("ginger_flower",
-            () -> new ItemNameBlockItem(GINGER_CROP.get(), new Item.Properties()));
-    public static final Supplier<Item> GINGER = regItem("ginger",
-            () -> new Item(new Item.Properties()));
+            p -> new BlockItem(GINGER_CROP.get(), p), new Item.Properties().useItemDescriptionPrefix());
+    public static final Supplier<Item> GINGER = regItem("ginger", Item::new);
 
     //pot
-    public static final Supplier<Block> GINGER_POT = regBlock("potted_ginger", () -> PlatHelper.newFlowerPot(
-            () -> (FlowerPotBlock) Blocks.FLOWER_POT, GINGER_CROP, BlockBehaviour.Properties.ofFullCopy(Blocks.FLOWER_POT)));
+    public static final Supplier<Block> GINGER_POT = regBlock("potted_ginger", p -> PlatHelper.newFlowerPot(
+            () -> (FlowerPotBlock) Blocks.FLOWER_POT, GINGER_CROP, p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FLOWER_POT));
 
     public static final Supplier<SimpleParticleType> GLOW_LIGHT_PARTICLE = RegHelper.registerParticle(
             SnowySpirit.res("glow_light"));
@@ -201,12 +203,12 @@ public class ModRegistry {
     public static final String GUMDROP_NAME = "gumdrop";
     public static final Map<DyeColor, Supplier<Block>> GUMDROPS_BUTTONS =
             BlocksColorAPI.SORTED_COLORS.stream().collect(ImmutableMap.toImmutableMap(Function.identity(),
-                    c -> regWithItem(GUMDROP_NAME + "_" + c.getName(), () -> new GumdropButton(
-                            BlockBehaviour.Properties.of()
+                    c -> regWithItem(GUMDROP_NAME + "_" + c.getName(), p -> new GumdropButton(p, c),
+                            () -> BlockBehaviour.Properties.of()
                                     .instabreak()
                                     .noOcclusion()
                                     .sound(SoundType.SLIME_BLOCK)
-                                    .noCollision(), c))));
+                                    .noCollision())));
 
     public static final String GLOW_LIGHTS_NAME = "glow_lights";
     public static final Map<DyeColor, Supplier<Block>> GLOW_LIGHTS_BLOCKS = Util.make(() -> {
@@ -219,9 +221,9 @@ public class ModRegistry {
     });
 
     private static Supplier<Block> regGlowLights(String name, DyeColor color) {
-        return regBlock(name, () -> new GlowLightsBlock(color, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)
+        return regBlock(name, p -> new GlowLightsBlock(color, p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)
                 .sound(ModSounds.GLOW_LIGHTS)
-                .lightLevel(s -> 6)));
+                .lightLevel(s -> 6));
     }
 
     public static final Map<DyeColor, Supplier<Block>> GLOW_LIGHTS_WALL_BLOCKS = Util.make(() -> {
@@ -234,7 +236,7 @@ public class ModRegistry {
     });
 
     private static Supplier<Block> regWallGlowLights(String name, DyeColor color) {
-        return regBlock(name, () -> new GlowLightsWallBlock(color, BlockBehaviour.Properties.of()
+        return regBlock(name, p -> new GlowLightsWallBlock(color, p), () -> BlockBehaviour.Properties.of()
                 .mapColor(MapColor.NONE)
                 .noCollision()
                 .noOcclusion()
@@ -242,7 +244,7 @@ public class ModRegistry {
                 .ignitedByLava()
                 .pushReaction(PushReaction.DESTROY)
                 .sound(ModSounds.GLOW_LIGHTS)
-                .lightLevel(s -> 6)));
+                .lightLevel(s -> 6));
     }
 
     public static final Map<DyeColor, Supplier<Block>> ROPED_GLOW_LIGHTS =
@@ -251,11 +253,13 @@ public class ModRegistry {
     public static final Map<DyeColor, Supplier<Item>> GLOW_LIGHTS_ITEMS = Util.make(() -> {
         var m = new LinkedHashMap<DyeColor, Supplier<Item>>();
         for (DyeColor c : BlocksColorAPI.SORTED_COLORS) {
-            m.put(c, regItem("glow_lights_" + c.getName(), () -> new GlowLightsItem(
-                    GLOW_LIGHTS_BLOCKS.get(c).get(), GLOW_LIGHTS_WALL_BLOCKS.get(c).get())));
+            m.put(c, regItem("glow_lights_" + c.getName(), p -> new GlowLightsItem(
+                    GLOW_LIGHTS_BLOCKS.get(c).get(), GLOW_LIGHTS_WALL_BLOCKS.get(c).get(), p),
+                    new Item.Properties().useBlockDescriptionPrefix()));
         }
-        m.put(null, regItem("glow_lights_prismatic", () -> new GlowLightsItem(
-                GLOW_LIGHTS_BLOCKS.get(null).get(), GLOW_LIGHTS_WALL_BLOCKS.get(null).get())));
+        m.put(null, regItem("glow_lights_prismatic", p -> new GlowLightsItem(
+                GLOW_LIGHTS_BLOCKS.get(null).get(), GLOW_LIGHTS_WALL_BLOCKS.get(null).get(), p),
+                new Item.Properties().useBlockDescriptionPrefix()));
         return m;
     });
 
@@ -265,20 +269,20 @@ public class ModRegistry {
 
 
     public static final String WREATH_NAME = "wreath";
-    public static final Supplier<Block> WREATH = regWithItem(WREATH_NAME, () ->
-            new WreathBlock(BlockBehaviour.Properties.of()
+    public static final Supplier<Block> WREATH = regWithItem(WREATH_NAME, WreathBlock::new,
+            () -> BlockBehaviour.Properties.of()
                     .ignitedByLava()
                     .noOcclusion()
                     .mapColor(MapColor.COLOR_GREEN)
-                    .sound(SoundType.VINE).strength(0.1f).noCollision()));
+                    .sound(SoundType.VINE).strength(0.1f).noCollision());
 
 
     public static final String SNOW_GLOBE_NAME = "snow_globe";
-    public static final Supplier<Block> SNOW_GLOBE = regWithItem(SNOW_GLOBE_NAME, () ->
-            new SnowGlobeBlock(BlockBehaviour.Properties.of()
+    public static final Supplier<Block> SNOW_GLOBE = regWithItem(SNOW_GLOBE_NAME, SnowGlobeBlock::new,
+            () -> BlockBehaviour.Properties.of()
                     .sound(SoundType.GLASS)
                     .mapColor(MapColor.NONE)
-                    .strength(0.5f)));
+                    .strength(0.5f));
 
     public static final Supplier<DataComponentType<CompoundTag>> CONTAINER_BLOCK_ENTITY_TAG = regDataComponentType("container_block_entity", b -> b.persistent(CompoundTag.CODEC));
 
@@ -286,24 +290,32 @@ public class ModRegistry {
         return RegHelper.registerDataComponent(SnowySpirit.res(name), () -> builderOperator.apply(DataComponentType.builder()).build());
     }
 
-    public static <T extends Item> Supplier<T> regItem(String name, Supplier<T> sup) {
-        return RegHelper.registerItem(SnowySpirit.res(name), sup);
+    public static <T extends Item> Supplier<T> regItem(String name, Function<Item.Properties, T> factory) {
+        return RegHelper.registerItem(SnowySpirit.res(name), factory);
+    }
+
+    public static <T extends Item> Supplier<T> regItem(String name, Function<Item.Properties, T> factory, Item.Properties properties) {
+        return RegHelper.registerItem(SnowySpirit.res(name), factory, properties);
     }
 
     public static <T extends BlockEntityType<E>, E extends BlockEntity> Supplier<T> regTile(String name, Supplier<T> sup) {
         return RegHelper.registerBlockEntityType(SnowySpirit.res(name), sup);
     }
 
-    public static <T extends Block> Supplier<T> regBlock(String name, Supplier<T> sup) {
-        return RegHelper.registerBlock(SnowySpirit.res(name), sup);
+    public static <T extends Block> Supplier<T> regBlock(String name, Function<BlockBehaviour.Properties, T> factory,
+                                                         Supplier<BlockBehaviour.Properties> properties) {
+        return RegHelper.registerBlock(SnowySpirit.res(name), factory, properties);
     }
 
-    public static <T extends Block> Supplier<T> regWithItem(String name, Supplier<T> blockFactory) {
-        return RegHelper.registerBlockWithItem(SnowySpirit.res(name), blockFactory);
+    public static <T extends Block> Supplier<T> regWithItem(String name, Function<BlockBehaviour.Properties, T> factory,
+                                                            Supplier<BlockBehaviour.Properties> properties) {
+        Supplier<T> block = regBlock(name, factory, properties);
+        RegHelper.registerBlockItem(SnowySpirit.res(name), block, new Item.Properties());
+        return block;
     }
 
     public static <T extends Entity> Supplier<EntityType<T>> regEntity(String name, Supplier<EntityType.Builder<T>> builder) {
-        return RegHelper.registerEntityType(SnowySpirit.res(name), () -> builder.get().build(name));
+        return RegHelper.registerEntityType(SnowySpirit.res(name), builder.get());
     }
 
 

@@ -28,8 +28,8 @@ public class SledItem extends WoodBasedItem {
     private static final Predicate<Entity> ENTITY_PREDICATE = EntitySelector.NO_SPECTATORS.and(Entity::isPickable);
 
 
-    public SledItem(WoodType type) {
-        super(new Item.Properties().stacksTo(1), type);
+    public SledItem(Item.Properties properties, WoodType type) {
+        super(properties.stacksTo(1), type);
     }
 
     @Override
