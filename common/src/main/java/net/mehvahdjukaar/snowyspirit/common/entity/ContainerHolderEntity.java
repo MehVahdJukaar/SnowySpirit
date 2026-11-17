@@ -2,7 +2,6 @@ package net.mehvahdjukaar.snowyspirit.common.entity;
 
 import net.mehvahdjukaar.snowyspirit.integration.CompatHandler;
 import net.mehvahdjukaar.snowyspirit.integration.LootrCompat;
-import net.mehvahdjukaar.candlelight.api.VirtualOverride;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.snowyspirit.integration.supp.SuppCompat;
 import net.mehvahdjukaar.snowyspirit.reg.ModRegistry;
@@ -11,14 +10,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -32,7 +32,7 @@ import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -40,10 +40,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class ContainerHolderEntity extends Entity implements Container, MenuProvider {
@@ -98,16 +103,16 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
 
     // same two steps vanilla does when a container block is placed: BlockEntityTag first, then item components
     private void loadContentsFromItem(ItemStack stack) {
-        CustomData blockEntityData = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
-        if (!blockEntityData.isEmpty()) {
-            innerBlockEntity.loadCustomOnly(blockEntityData.copyTag(), this.registryAccess());
+        TypedEntityData<BlockEntityType<?>> blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (blockEntityData != null) {
+            blockEntityData.loadInto(innerBlockEntity, this.registryAccess());
         }
         innerBlockEntity.applyComponentsFromItemStack(stack);
 
         //legacy: items dropped by older versions stored their contents in a component nothing ever read back
         CompoundTag legacyTag = stack.get(ModRegistry.CONTAINER_BLOCK_ENTITY_TAG.get());
         if (legacyTag != null) {
-            innerBlockEntity.loadWithComponents(legacyTag, this.registryAccess());
+            innerBlockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), legacyTag));
         }
     }
 
@@ -120,17 +125,17 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setContainerItem(ItemStack.OPTIONAL_CODEC.decode(NbtOps.INSTANCE, tag.getCompound("ContainerItem")).getOrThrow().getFirst());
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setContainerItem(input.read("ContainerItem", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         if (innerBlockEntity != null) {
-            innerBlockEntity.loadWithComponents(tag, this.registryAccess());
+            innerBlockEntity.loadWithComponents(input);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.put("ContainerItem", this.getContainerItem().save(this.registryAccess(), new CompoundTag()));
-        if (innerBlockEntity != null) tag.merge(innerBlockEntity.saveWithoutMetadata(this.registryAccess()));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.store("ContainerItem", ItemStack.OPTIONAL_CODEC, this.getContainerItem());
+        if (innerBlockEntity != null) innerBlockEntity.saveWithoutMetadata(output);
     }
 
     @Override
@@ -147,7 +152,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
   */
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return true;
     }
 
@@ -165,9 +170,9 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
      * Called when the entity is attacked.
      */
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
-        if (!this.level().isClientSide() && !this.isRemoved()) {
-            if (this.isInvulnerableTo(pSource)) {
+    public boolean hurtServer(ServerLevel level, DamageSource pSource, float pAmount) {
+        if (!this.isRemoved()) {
+            if (this.isInvulnerableToBase(pSource)) {
                 return false;
             } else {
                 this.setHurtTime(10);
@@ -180,7 +185,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
                     if (flag && !this.hasCustomName()) {
                         this.discard();
                     } else {
-                        this.destroy(pSource);
+                        this.destroy(level, pSource);
                     }
                 }
             }
@@ -188,25 +193,26 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
         return true;
     }
 
-    public void destroy(DamageSource pSource) {
-        Level level = this.level();
-        if (level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-            if (!level.isClientSide()) {
-                Entity entity = pSource.getDirectEntity();
-                if (entity != null && entity.getType() == EntityType.PLAYER) {
-                    PiglinAi.angerNearbyPiglins((Player) entity, true);
-                }
+    public void destroy(ServerLevel level, DamageSource pSource) {
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+            Entity entity = pSource.getDirectEntity();
+            if (entity != null && entity.getType() == EntityType.PLAYER) {
+                PiglinAi.angerNearbyPiglins(level, (Player) entity, true);
             }
         }
         this.remove(Entity.RemovalReason.KILLED);
     }
 
-    public void spawnDrops() {
+    public void spawnDrops(ServerLevel level) {
         ItemStack stack = this.getContainerItem().copy();
         stack.remove(ModRegistry.CONTAINER_BLOCK_ENTITY_TAG.get());
         //sacks and shulker keep their contents, everything else spills them
         if (isContainerWithNBT(this.getContainerItem())) {
-            innerBlockEntity.saveToItem(stack, this.registryAccess());
+            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            innerBlockEntity.saveCustomOnly(output);
+            innerBlockEntity.removeComponentsFromTag(output);
+            BlockItem.setBlockEntityData(stack, innerBlockEntity.getType(), output);
+            stack.applyComponents(innerBlockEntity.collectComponents());
         } else {
             stack.remove(DataComponents.CONTAINER);
             stack.remove(DataComponents.BLOCK_ENTITY_DATA);
@@ -215,7 +221,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
         if (this.hasCustomName()) {
             stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
         }
-        this.spawnAtLocation(stack);
+        this.spawnAtLocation(level, stack);
     }
 
     /**
@@ -259,9 +265,9 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
             //this.setYRot(v.getYRot());
             // this.xRotO = this.getXRot();
             //this.yRotO = this.getYRot();
-        } else if (!level().isClientSide()) {
+        } else if (level() instanceof ServerLevel sl) {
             if (innerBlockEntity == null) this.discard();
-            else this.destroy(this.damageSources().generic());
+            else this.destroy(sl, this.damageSources().generic());
         }
     }
 
@@ -295,32 +301,33 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
         return this.entityData.get(DATA_ID_HURT);
     }
 
-    @VirtualOverride("neoforge")
-    public ItemStack getPickedResult(HitResult target) {
+    @Override
+    public ItemStack getPickResult() {
         return this.getContainerItem().copy();
     }
 
     @Override
     public Component getDisplayName() {
+        ItemStack stack = this.getContainerItem();
         return Component.translatable("message.snowyspirit.container_entity_name",
-                this.getContainerItem().getItem().getDescription().getString());
+                stack.getItem().getName(stack).getString());
     }
 
     @Override
     public void remove(Entity.RemovalReason pReason) {
-        if (!this.level().isClientSide() && pReason.shouldDestroy() && innerBlockEntity != null) {
-            if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                this.spawnDrops();
+        if (this.level() instanceof ServerLevel sl && pReason.shouldDestroy() && innerBlockEntity != null) {
+            if (sl.getGameRules().get(GameRules.ENTITY_DROPS)) {
+                this.spawnDrops(sl);
             }
         }
         super.remove(pReason);
     }
 
     @Override
-    public InteractionResult interact(Player pPlayer, InteractionHand pHand) {
-        InteractionResult ret = super.interact(pPlayer, pHand);
+    public InteractionResult interact(Player pPlayer, InteractionHand pHand, Vec3 location) {
+        InteractionResult ret = super.interact(pPlayer, pHand, location);
         if (ret.consumesAction()) return ret;
-        if (!pPlayer.level().isClientSide()) {
+        if (pPlayer.level() instanceof ServerLevel sl) {
             boolean isSack = isSack(this.getContainerItem().getItem());
             if(CompatHandler.LOOTR && innerBlockEntity instanceof RandomizableContainerBlockEntity r
                     && LootrCompat.tryOpenLootrContainer(this, r, (ServerPlayer) pPlayer)) {
@@ -332,7 +339,7 @@ public class ContainerHolderEntity extends Entity implements Container, MenuProv
                 PlatHelper.openCustomMenu((ServerPlayer) pPlayer, this);
             }
             this.gameEvent(GameEvent.CONTAINER_OPEN, pPlayer);
-            PiglinAi.angerNearbyPiglins(pPlayer, true);
+            PiglinAi.angerNearbyPiglins(sl, pPlayer, true);
             return InteractionResult.CONSUME;
         } else {
             return InteractionResult.SUCCESS;
