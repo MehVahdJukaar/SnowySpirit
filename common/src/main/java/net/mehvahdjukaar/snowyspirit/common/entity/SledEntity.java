@@ -82,12 +82,8 @@ public class SledEntity extends Entity implements IControllableVehicle {
     private static final EntityDataAccessor<Float> DATA_SYNCED_DZ = SynchedEntityData.defineId(SledEntity.class, EntityDataSerializers.FLOAT);
 
     private float deltaRotation;
-    private int lerpSteps;
-    private double lerpX;
-    private double lerpY;
-    private double lerpZ;
-    private double lerpYRot;
-    private double lerpXRot;
+    //ticks it takes to lerp to (10)
+    private final InterpolationHandler interpolation = new InterpolationHandler(this, 5);
 
     //client one
     private boolean clientSoundsStarted;
@@ -253,18 +249,9 @@ public class SledEntity extends Entity implements IControllableVehicle {
         }
     }
 
-    /**
-     * Sets a target for the client to interpolate towards over the next few ticks
-     */
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
-        this.lerpX = x;
-        this.lerpY = y;
-        this.lerpZ = z;
-        this.lerpYRot = yRot;
-        this.lerpXRot = xRot;
-        //ticks it takes to lerp to (10)
-        this.lerpSteps = 5;
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     /**
@@ -731,22 +718,12 @@ public class SledEntity extends Entity implements IControllableVehicle {
     // no clue what's happening here
     private void tickLerp() {
         if (this.isLocalInstanceAuthoritative()) {
-            this.lerpSteps = 0;
+            this.interpolation.cancel();
             this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
             //this.setPacketCoordinates(this.getX(), this.getY(), this.getZ());
         }
 
-        if (this.lerpSteps > 0) {
-            double d0 = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
-            double d1 = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
-            double d2 = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
-            double d3 = Mth.wrapDegrees(this.lerpYRot - this.getYRot());
-            this.setYRot(this.getYRot() + (float) d3 / this.lerpSteps);
-            this.setXRot(this.getXRot() + (float) (this.lerpXRot - this.getXRot()) / this.lerpSteps);
-            --this.lerpSteps;
-            this.setPos(d0, d1, d2);
-            this.setRot(this.getYRot(), this.getXRot());
-        }
+        this.interpolation.interpolate();
     }
 
     public GroundStatus getCurrentStatus() {
@@ -1038,9 +1015,9 @@ public class SledEntity extends Entity implements IControllableVehicle {
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
         // Forge: Fix MC-119811 by instantly completing lerp on board (boat code)
-        if (this.isLocalInstanceAuthoritative() && this.lerpSteps > 0) {
-            this.lerpSteps = 0;
-            this.absMoveTo(this.lerpX, this.lerpY, this.lerpZ, (float) this.lerpYRot, (float) this.lerpXRot);
+        if (this.isLocalInstanceAuthoritative() && this.interpolation.hasActiveInterpolation()) {
+            this.snapTo(this.interpolation.position(), this.interpolation.yRot(), this.interpolation.xRot());
+            this.interpolation.cancel();
         }
         updatePullerIndex();
     }
