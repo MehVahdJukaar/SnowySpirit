@@ -47,7 +47,7 @@ public class MongoEntity extends GingyEntity implements PlayerRideableJumping {
         Vec3 vec32 = this.getDeltaMovement();
         this.setDeltaMovement(vec32.x, e, vec32.z);
         //this.setIsJumping(true);
-        this.hasImpulse = true;
+        this.needsSync = true;
         //  if (vec3.z > 0.0) {
         float g = Mth.sin(this.getYRot() * 0.017453292F);
         float h = Mth.cos(this.getYRot() * 0.017453292F);
@@ -60,7 +60,7 @@ public class MongoEntity extends GingyEntity implements PlayerRideableJumping {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
         return false;
    }
 

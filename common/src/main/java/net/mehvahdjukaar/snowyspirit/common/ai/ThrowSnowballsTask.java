@@ -71,7 +71,7 @@ public class ThrowSnowballsTask extends Behavior<Villager> {
             this.eggs--;
 
             //this is always server side
-            Snowball egg = new Snowball(pLevel, pOwner);
+            Snowball egg = new Snowball(pLevel, pOwner, new ItemStack(Items.SNOWBALL));
 
             double d0 = target.getY() - 0.5;
             double d1 = target.getX() - pOwner.getX();

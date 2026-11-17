@@ -2,7 +2,6 @@ package net.mehvahdjukaar.snowyspirit.common.ai;
 
 import net.mehvahdjukaar.snowyspirit.integration.CompatHandler;
 import com.mojang.datafixers.util.Pair;
-import net.mehvahdjukaar.moonlight.api.entity.VillagerAIHooks;
 import net.mehvahdjukaar.moonlight.api.events.IVillagerBrainEvent;
 import net.mehvahdjukaar.moonlight.api.events.MoonlightEventsHelper;
 import net.mehvahdjukaar.snowyspirit.configs.CommonConfigs;
@@ -19,16 +18,16 @@ public class WinterVillagerAI {
     public static void setup() {
 
         MoonlightEventsHelper.addListener(WinterVillagerAI::onVillagerBrainInitialize, IVillagerBrainEvent.class);
-
-        VillagerAIHooks.registerMemory(ModMemoryModules.PLACED_PRESENT.get());
-        VillagerAIHooks.registerMemory(ModMemoryModules.WREATH_POS.get());
     }
 
     public static void onVillagerBrainInitialize(IVillagerBrainEvent event) {
+        event.registerMemory(ModMemoryModules.PLACED_PRESENT.get());
+        event.registerMemory(ModMemoryModules.WREATH_POS.get());
+
         Villager villager = event.getVillager();
         if (villager.isBaby()) {
-            var t = villager.getVillagerData().getType();
-            if (t == VillagerType.SNOW || t == VillagerType.TAIGA) {
+            var t = villager.getVillagerData().type();
+            if (t.is(VillagerType.SNOW) || t.is(VillagerType.TAIGA)) {
                 event.addTaskToActivity(Activity.PLAY, Pair.of(4, new ThrowSnowballsTask(10)));
             }
         } else {

@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -37,7 +38,7 @@ public class GolemHelper {
 
         BlockPos button = below.relative(dir);
         GumdropButton b = (GumdropButton) level.getBlockState(button).getBlock();
-        GingyEntity golem = ModRegistry.GINGERBREAD_GOLEM.get().create(serverLevel);
+        GingyEntity golem = ModRegistry.GINGERBREAD_GOLEM.get().create(serverLevel, EntitySpawnReason.TRIGGERED);
         if (golem == null) return;
 
         level.removeBlock(pumpkinPos, false);
@@ -83,7 +84,7 @@ public class GolemHelper {
         if (level.getBlockState(behind).is(ModTags.GINGERBREADS)) {
             var patternMatch = MONGO_PATTERN.get().find(level, behind);
             if (patternMatch != null) {
-                MongoEntity giant = ModRegistry.GINGERBREAD_GIANT.get().create(level);
+                MongoEntity giant = ModRegistry.GINGERBREAD_GIANT.get().create(level, EntitySpawnReason.TRIGGERED);
                 // giant.setOwnerUUID(entity.getUUID());
                 if (giant != null) {
                     giant.setColor(((GumdropButton)buttonState.getBlock()).color);
