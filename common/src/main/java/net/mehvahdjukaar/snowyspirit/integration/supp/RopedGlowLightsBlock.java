@@ -82,7 +82,7 @@ public class RopedGlowLightsBlock extends RopeBlock implements IColored, IWashab
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return this.lightsStack();
     }
 

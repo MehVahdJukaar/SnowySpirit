@@ -49,8 +49,8 @@ public class ChunksWithWreaths extends WorldSavedData {
                     double dz = center.z - cp.getMiddleBlockZ();
                     return dx * dx + dz * dz <= range * range;
                 })
-                .filter(cp -> level.hasChunk(cp.x, cp.z))
-                .map(cp -> level.getChunk(cp.x, cp.z));
+                .filter(cp -> level.hasChunk(cp.x(), cp.z()))
+                .map(cp -> level.getChunk(cp.x(), cp.z()));
 
     }
 

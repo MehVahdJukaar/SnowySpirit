@@ -16,7 +16,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.MultifaceBlock;
-import net.minecraft.world.level.block.MultifaceSpreader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +30,6 @@ public class GlowLightsWallBlock extends MultifaceBlock implements IColored, IWa
     ).apply(i, (c, p) -> new GlowLightsWallBlock(c.orElse(null), p)));
 
     public final DyeColor color;
-    private final MultifaceSpreader spreader = new MultifaceSpreader(this);
 
     public GlowLightsWallBlock(DyeColor color, Properties properties) {
         super(properties);
@@ -41,11 +39,6 @@ public class GlowLightsWallBlock extends MultifaceBlock implements IColored, IWa
     @Override
     protected MapCodec<GlowLightsWallBlock> codec() {
         return CODEC;
-    }
-
-    @Override
-    public MultifaceSpreader getSpreader() {
-        return spreader;
     }
 
     @Override
@@ -82,7 +75,7 @@ public class GlowLightsWallBlock extends MultifaceBlock implements IColored, IWa
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return ModRegistry.GLOW_LIGHTS_ITEMS.get(this.color).get().getDefaultInstance();
     }
 

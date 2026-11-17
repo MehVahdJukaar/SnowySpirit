@@ -4,6 +4,7 @@ import net.mehvahdjukaar.moonlight.api.block.WaterBlock;
 import net.mehvahdjukaar.snowyspirit.common.entity.SledEntity;
 import net.mehvahdjukaar.snowyspirit.common.items.SledItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -59,7 +60,7 @@ public class SnowGlobeBlock extends WaterBlock {
     }
 
     private boolean canBeSnowy(BlockPos pos, Level level) {
-        return level.getBiome(pos).value().coldEnoughToSnow(pos);
+        return level.getBiome(pos).value().coldEnoughToSnow(pos, level.getSeaLevel());
     }
 
     @Override
@@ -86,7 +87,7 @@ public class SnowGlobeBlock extends WaterBlock {
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         return state.getValue(SNOWING) ? 15 : 0;
     }
 }

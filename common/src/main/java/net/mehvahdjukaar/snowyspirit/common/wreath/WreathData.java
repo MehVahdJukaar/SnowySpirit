@@ -78,7 +78,7 @@ public class WreathData {
 
     public void markDirtyAndSync(BlockPos pos, ServerLevel level) {
         //save chunk
-        level.getChunkAt(pos).setUnsaved(true);
+        level.getChunkAt(pos).markUnsaved();
         //sync to clients
         ModRegistry.WREATH_CHUNK_DATA.sync(level.getChunkAt(pos));
         //tell clients to rebuild chunk

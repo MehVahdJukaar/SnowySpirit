@@ -13,7 +13,6 @@ import net.mehvahdjukaar.snowyspirit.integration.CompatHandler;
 import net.mehvahdjukaar.snowyspirit.integration.FDCompat;
 import net.mehvahdjukaar.snowyspirit.integration.SeasonModCompat;
 import net.mehvahdjukaar.snowyspirit.reg.*;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.apache.logging.log4j.LogManager;

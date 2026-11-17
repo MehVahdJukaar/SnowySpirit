@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class SuppCompat {
@@ -128,9 +129,9 @@ public class SuppCompat {
         return ModRegistry.ROPE_ITEM.get().getDefaultInstance();
     }
 
-    public static void addRopeHint(List<Component> tooltip, TooltipFlag flag) {
+    public static void addRopeHint(Consumer<Component> tooltip, TooltipFlag flag) {
         if (MiscUtils.showsHints(flag)) {
-            tooltip.add(Component.translatable("message.supplementaries.bunting")
+            tooltip.accept(Component.translatable("message.supplementaries.bunting")
                     .withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
         }
     }
