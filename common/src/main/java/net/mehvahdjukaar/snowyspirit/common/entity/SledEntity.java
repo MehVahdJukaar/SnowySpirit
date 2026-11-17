@@ -806,9 +806,9 @@ public class SledEntity extends Entity implements IControllableVehicle {
                             front.x + Mth.randomBetween(random, -0.6F, 0.6F),
                             front.y + 0.2 + Mth.randomBetween(random, -0.1F, 0.2F),
                             front.z + Mth.randomBetween(random, -0.6F, 0.6F),
-                            mov.x + Mth.randomBetween(random, -1.0F, 1.0F) * 0.083333336F,
+                            mov.x + Mth.randomBetween(random, -1.0F, 1.0F) / 12f,
                             0.1 + random.nextFloat() * ySpeed,
-                            mov.z + Mth.randomBetween(random, -1.0F, 1.0F) * 0.083333336F);
+                            mov.z + Mth.randomBetween(random, -1.0F, 1.0F) / 12f);
                 }
             }
         }

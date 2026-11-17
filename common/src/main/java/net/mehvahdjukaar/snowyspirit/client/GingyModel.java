@@ -98,11 +98,11 @@ public class GingyModel extends HumanoidModel<GingyRenderState> {
 
         if (state.isPassenger || state.orderedToSit) {
             this.rightLeg.xRot = -Mth.HALF_PI + 0.05f;
-            this.rightLeg.yRot = 0.31415927F;
-            this.rightLeg.zRot = 0.07853982F;
+            this.rightLeg.yRot = Mth.PI / 10;
+            this.rightLeg.zRot = Mth.PI / 40;
             this.leftLeg.xRot = -Mth.HALF_PI + 0.05f;
-            this.leftLeg.yRot = -0.31415927F;
-            this.leftLeg.zRot = -0.07853982F;
+            this.leftLeg.yRot = -Mth.PI / 10;
+            this.leftLeg.zRot = -Mth.PI / 40;
         }
     }
 

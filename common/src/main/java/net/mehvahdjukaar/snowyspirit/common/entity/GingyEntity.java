@@ -87,7 +87,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
         this.goalSelector.addGoal(5, new GingyChaseTargetGoal(this, ANGRY_SPEED_MULT));
         this.goalSelector.addGoal(6, new GingyFollowOwnerGoal(this, 1.0, 7.0F, 3.5F, false));
         this.goalSelector.addGoal(10, new GingyCartwheelGoal(this));
-        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 0.8, 1.0000001E-5F));
+        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 0.8, 0.00001f));
         this.goalSelector.addGoal(12, new LookAtPlayerGoal(this, Player.class, 10.0F));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {

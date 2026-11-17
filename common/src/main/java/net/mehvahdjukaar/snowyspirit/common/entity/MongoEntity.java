@@ -49,8 +49,8 @@ public class MongoEntity extends GingyEntity implements PlayerRideableJumping {
         //this.setIsJumping(true);
         this.needsSync = true;
         //  if (vec3.z > 0.0) {
-        float g = Mth.sin(this.getYRot() * 0.017453292F);
-        float h = Mth.cos(this.getYRot() * 0.017453292F);
+        float g = Mth.sin(this.getYRot() * Mth.DEG_TO_RAD);
+        float h = Mth.cos(this.getYRot() * Mth.DEG_TO_RAD);
         this.setDeltaMovement(this.getDeltaMovement().add((double) (-0.4F * g * f), 0.0, (0.4F * h * f)));
         // }
     }
