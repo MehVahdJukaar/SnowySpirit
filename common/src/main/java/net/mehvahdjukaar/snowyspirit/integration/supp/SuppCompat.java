@@ -1,6 +1,6 @@
 package net.mehvahdjukaar.snowyspirit.integration.supp;
 
-import net.mehvahdjukaar.moonlight.api.client.model.NestedModelLoader;
+import net.mehvahdjukaar.moonlight.api.client.model.NestedUnbakedModel;
 import net.mehvahdjukaar.moonlight.api.set.BlocksColorAPI;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.snowyspirit.SnowySpirit;
@@ -136,8 +136,8 @@ public class SuppCompat {
         }
     }
 
-    public static void registerRopeModelLoader(ClientHelper.ModelLoaderEvent event) {
+    public static void registerRopeModelLoader(ClientHelper.BlockModelEvent event) {
         event.register(SnowySpirit.res("roped_glow_lights"),
-                new NestedModelLoader("overlay", RopedGlowLightsBakedModel::new));
+                NestedUnbakedModel.codec("overlay", RopedGlowLightsBakedModel::new));
     }
 }

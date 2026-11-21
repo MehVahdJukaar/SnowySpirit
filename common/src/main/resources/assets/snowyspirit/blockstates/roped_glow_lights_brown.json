@@ -2,7 +2,11 @@
   "multipart": [
     {
       "apply": {
-        "model": "snowyspirit:block/roped_glow_lights_brown_rope"
+        "type": "snowyspirit:roped_glow_lights",
+        "fabric:type": "snowyspirit:roped_glow_lights",
+        "overlay": {
+          "model": "snowyspirit:block/roped_glow_lights_brown_rope"
+        }
       }
     },
     {

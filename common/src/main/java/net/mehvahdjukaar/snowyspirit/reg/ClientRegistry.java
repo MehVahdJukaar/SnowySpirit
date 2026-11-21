@@ -1,7 +1,7 @@
 package net.mehvahdjukaar.snowyspirit.reg;
 
 import net.mehvahdjukaar.snowyspirit.integration.CompatHandler;
-import net.mehvahdjukaar.moonlight.api.client.model.NestedModelLoader;
+import net.mehvahdjukaar.moonlight.api.client.model.NestedUnbakedModel;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.snowyspirit.SnowySpirit;
 import net.mehvahdjukaar.snowyspirit.client.*;
@@ -34,7 +34,7 @@ public class ClientRegistry {
     public static void init() {
         ClientHelper.addModelLayerRegistration(ClientRegistry::registerModelLayers);
         ClientHelper.addEntityRenderersRegistration(ClientRegistry::registerEntityRenderers);
-        ClientHelper.addModelLoaderRegistration(ClientRegistry::registerModelLoaders);
+        ClientHelper.addBlockModelRegistration(ClientRegistry::registerModelLoaders);
         ClientHelper.addBlockColorsRegistration(ClientRegistry::registerBlockColors);
         ClientHelper.addParticleRegistration(ClientRegistry::registerParticles);
         SeasonConfigOverlay.register();
@@ -60,8 +60,8 @@ public class ClientRegistry {
         event.register(GINGY_MODEL, GingyModel::createBodyLayer);
     }
 
-    private static void registerModelLoaders(ClientHelper.ModelLoaderEvent event) {
-        event.register(SnowySpirit.res("glow_lights"), new NestedModelLoader("overlay", GlowLightsBakedModel::new));
+    private static void registerModelLoaders(ClientHelper.BlockModelEvent event) {
+        event.register(SnowySpirit.res("glow_lights"), NestedUnbakedModel.codec("overlay", GlowLightsBakedModel::new));
         if (CompatHandler.SUPPLEMENTARIES) SuppCompat.registerRopeModelLoader(event);
     }
 

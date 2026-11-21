@@ -1,7 +1,11 @@
 {
   "variants": {
     "": {
-      "model": "snowyspirit:block/glow_lights_red"
+      "type": "snowyspirit:glow_lights",
+      "fabric:type": "snowyspirit:glow_lights",
+      "overlay": {
+        "model": "snowyspirit:block/glow_lights_red"
+      }
     }
   }
 }

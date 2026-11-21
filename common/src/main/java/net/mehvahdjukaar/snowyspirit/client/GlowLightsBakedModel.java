@@ -1,108 +1,79 @@
 package net.mehvahdjukaar.snowyspirit.client;
 
-import net.mehvahdjukaar.moonlight.api.client.model.BakedQuadBuilder;
-import net.mehvahdjukaar.moonlight.api.client.model.CustomBakedModel;
+import net.mehvahdjukaar.moonlight.api.client.model.CustomBlockModel;
 import net.mehvahdjukaar.moonlight.api.client.model.ExtraModelData;
+import net.mehvahdjukaar.moonlight.api.client.model.QuadEmitter;
+import net.mehvahdjukaar.moonlight.api.client.util.RenderUtil;
+import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.snowyspirit.common.block.GlowLightsBlock;
 import net.mehvahdjukaar.snowyspirit.common.block.GlowLightsBlockTile;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.resources.model.cuboid.ItemTransforms;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class GlowLightsBakedModel implements CustomBakedModel {
-    private final BlockModelShaper blockModelShaper;
-    private final BakedModel overlay;
+public class GlowLightsBakedModel implements CustomBlockModel {
+    private final BlockStateModel overlay;
 
-    public GlowLightsBakedModel(BakedModel overlay, ModelState state) {
+    public GlowLightsBakedModel(BlockStateModel overlay) {
         this.overlay = overlay;
-        this.blockModelShaper = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper();
     }
 
     @Override
-    public List<BakedQuad> getBlockQuads(BlockState state, Direction side, RandomSource rand,
-                                         RenderType renderType, ExtraModelData extraData) {
+    public void emitQuads(QuadEmitter emitter, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos,
+                          @Nullable BlockState state, RandomSource rand, ExtraModelData extraData) {
 
-        List<BakedQuad> quads = new ArrayList<>();
         if (state != null) {
             //always cutout
             try {
                 BlockState mimic = extraData.get(GlowLightsBlockTile.MIMIC_KEY);
                 if (mimic != null && !mimic.isAir()) {
-                    BakedModel model = blockModelShaper.getBlockModel(mimic);
-                    var qu = model.getQuads(mimic, side, rand);
+                    emitter.emitBlock(mimic, level, pos, rand);
                    // BakedQuadBuilder builder = BakedQuadBuilder.create();
                  //   for(var q : qu){
                     //} //TODO: fabric emissive
-                    quads.addAll(qu);
                 }
             } catch (Exception ignored) {
             }
 
             //need to be added later so they go ontop
 
-            var overlay = this.overlay.getQuads(state, side, rand);
-            if (GlowLightsBlock.hasSide(state, side)) {
-                quads.addAll(overlay);
+            List<BlockStateModelPart> p = new ArrayList<>();
+            ClientHelper.collectModelParts(this.overlay, level, pos, state, rand, p);
+            for (var part : p) {
+                for (Direction side : Direction.values()) {
+                    if (GlowLightsBlock.hasSide(state, side)) {
+                        emitter.cullFace(side);
+                        emitter.emitAll(part.getQuads(side));
+                    }
+                }
+                emitter.cullFace(null);
+                emitter.emitAll(part.getQuads(null));
             }
         }
-        return quads;
     }
 
 
     @Override
-    public TextureAtlasSprite getBlockParticle(ExtraModelData data) {
+    public TextureAtlasSprite getParticle(ExtraModelData data) {
         BlockState mimic = data.get(GlowLightsBlockTile.MIMIC_KEY);
         if (mimic != null && !mimic.isAir()) {
 
-            BakedModel model = blockModelShaper.getBlockModel(mimic);
+            BlockStateModel model = RenderUtil.getBlockModel(mimic);
             try {
-                return model.getParticleIcon();
+                return model.particleMaterial().sprite();
             } catch (Exception ignored) {
             }
         }
-        return blockModelShaper.getBlockModel(Blocks.OAK_LEAVES.defaultBlockState()).getParticleIcon();
-    }
-
-    @Override
-    public boolean useAmbientOcclusion() {
-        return true;
-    }
-
-    @Override
-    public boolean isGui3d() {
-        return false;
-    }
-
-    @Override
-    public boolean usesBlockLight() {
-        return false;
-    }
-
-    @Override
-    public boolean isCustomRenderer() {
-        return false;
-    }
-
-    @Override
-    public ItemOverrides getOverrides() {
-        return ItemOverrides.EMPTY;
-    }
-
-    @Override
-    public ItemTransforms getTransforms() {
-        return ItemTransforms.NO_TRANSFORMS;
+        return RenderUtil.getBlockModel(Blocks.OAK_LEAVES.defaultBlockState()).particleMaterial().sprite();
     }
 }
