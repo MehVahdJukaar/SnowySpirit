@@ -1,0 +1,33 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "snowyspirit:cookie_shape",
+    "entries": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "snowyspirit:item/gingerbread_cookie_1"
+        },
+        "threshold": 1
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "snowyspirit:item/gingerbread_cookie_2"
+        },
+        "threshold": 2
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "snowyspirit:item/gingerbread_cookie_3"
+        },
+        "threshold": 3
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "snowyspirit:item/gingerbread_cookie"
+    }
+  }
+}

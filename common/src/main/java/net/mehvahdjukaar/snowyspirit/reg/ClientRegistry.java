@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -46,11 +45,6 @@ public class ClientRegistry {
         event.register(ModRegistry.GLOW_LIGHT_PARTICLE.get(), GlowLightParticle.Provider::new);
     }
 
-
-    public static void setup() {
-        ItemProperties.register(ModRegistry.GINGERBREAD_COOKIE.get(), Identifier.parse("shape"),
-                (stack, world, entity, s) -> (System.identityHashCode(stack) % 4) / 3f);
-    }
 
     private static void registerEntityRenderers(ClientHelper.EntityRendererEvent event) {
         event.register(ModRegistry.SLED.get(), SledEntityRenderer::new);

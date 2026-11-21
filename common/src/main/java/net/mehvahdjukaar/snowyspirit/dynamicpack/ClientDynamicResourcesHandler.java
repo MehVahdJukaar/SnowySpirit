@@ -103,11 +103,14 @@ public class ClientDynamicResourcesHandler extends DynamicClientResourceProvider
     private void regenerateDynamicAssets(ResourceManager manager, ResourceSink sink) {
         StaticResource itemModel = StaticResource.getOrLog(manager,
                 ResType.ITEM_MODELS.getPath(SnowySpirit.res("sled_oak")));
+        StaticResource itemDefinition = StaticResource.getOrLog(manager,
+                ResType.ITEMS.getPath(SnowySpirit.res("sled_oak")));
 
         ModRegistry.SLED_ITEMS.forEach((wood, sled) -> {
 
             try {
                 sink.addSimilarJsonResource(manager, itemModel, "sled_oak", wood.getVariantId("sled"));
+                sink.addSimilarJsonResource(manager, itemDefinition, "sled_oak", wood.getVariantId("sled"));
             } catch (Exception ex) {
                 SnowySpirit.LOGGER.error("Failed to generate Sled item model for {} : {}", sled, ex);
             }

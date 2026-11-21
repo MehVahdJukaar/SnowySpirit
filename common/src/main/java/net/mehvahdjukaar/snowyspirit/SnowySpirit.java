@@ -71,7 +71,6 @@ public class SnowySpirit {
             RegHelper.registerDynamicResourceProvider(ClientDynamicResourcesHandler.INSTANCE);
 
             ClientRegistry.init();
-            ClientHelper.addClientSetup(ClientRegistry::setup);
         }
 
         RegHelper.addLootTableInjects(SnowySpirit::injectLootPools);
