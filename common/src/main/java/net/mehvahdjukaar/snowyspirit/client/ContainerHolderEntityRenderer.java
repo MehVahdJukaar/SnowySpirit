@@ -45,6 +45,7 @@ public class ContainerHolderEntityRenderer<T extends ContainerHolderEntity> exte
     public void extractRenderState(T entity, ContainerHolderRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         Entity vehicle = entity.getVehicle();
+        if (vehicle == null) return;
 
         //hack cause I can't get the rotation to align. god darn. I spent so much time trying to get it to work so this wil have to do
         state.xRot = vehicle.getViewXRot(partialTicks);

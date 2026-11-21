@@ -12,15 +12,12 @@ import net.mehvahdjukaar.snowyspirit.reg.ModRegistry;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,7 +43,6 @@ public class WreathRenderer {
         if (chunksWithWreaths == null || chunksWithWreaths.isEmpty()) return;
         Camera camera = mc.gameRenderer.getMainCamera();
         Vec3 cameraPos = camera.position();
-        RandomSource random = RandomSource.create();
 
         poseStack.pushPose();
 
@@ -66,10 +62,8 @@ public class WreathRenderer {
 
                 BlockState doorState = level.getBlockState(pos);
                 if (WreathHandler.canHoldWreath(doorState)) {
-                    int light = LevelRenderer.getLightCoords(level, pos);
                     renderOnBothSides(level, pos, doorState, poseStack, w ->
-                            RenderUtil.submitBlockModel(poseStack, collector, RenderUtil.getBlockModel(w), level, pos, w,
-                                    random, true, light, OverlayTexture.NO_OVERLAY));
+                            RenderUtil.submitBlock(poseStack, collector, w, level, pos, pos));
                 }
 
                 //render stuff

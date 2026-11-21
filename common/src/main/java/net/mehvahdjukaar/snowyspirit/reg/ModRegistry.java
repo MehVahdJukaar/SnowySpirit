@@ -19,7 +19,6 @@ import net.mehvahdjukaar.snowyspirit.common.entity.GingyEntity;
 import net.mehvahdjukaar.snowyspirit.common.entity.MongoEntity;
 import net.mehvahdjukaar.snowyspirit.common.entity.SledEntity;
 import net.mehvahdjukaar.snowyspirit.common.items.CandyCaneItem;
-import net.mehvahdjukaar.snowyspirit.common.items.EggnogItem;
 import net.mehvahdjukaar.snowyspirit.common.items.GlowLightsItem;
 import net.mehvahdjukaar.snowyspirit.common.items.SledItem;
 import net.mehvahdjukaar.snowyspirit.common.wreath.ChunksWithWreaths;
@@ -36,8 +35,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.RemoveStatusEffectsConsumeEffect;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -147,7 +149,13 @@ public class ModRegistry {
                     Consumables.defaultFood().consumeSeconds(0.8f).build()));
 
     public static final String EGGNOG_NAME = "eggnog";
-    public static final Supplier<Item> EGGNOG = regItem(EGGNOG_NAME, EggnogItem::new);
+    public static final Supplier<Item> EGGNOG = regItem(EGGNOG_NAME, Item::new, new Item.Properties()
+            .food(new FoodProperties(4, 14, true), Consumables.defaultDrink()
+                    .consumeSeconds(1.5f)
+                    .sound(SoundEvents.HONEY_DRINK)
+                    .onConsume(new RemoveStatusEffectsConsumeEffect(MobEffects.NAUSEA))
+                    .build())
+            .usingConvertsTo(Items.GLASS_BOTTLE));
 
     public static final String WINTER_DISC_NAME = "music_disc_a_carol";
     public static final Supplier<Item> WINTER_DISC = regItem(WINTER_DISC_NAME, Item::new, new Item.Properties()
