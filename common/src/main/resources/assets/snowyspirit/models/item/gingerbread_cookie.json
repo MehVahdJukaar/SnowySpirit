@@ -3,25 +3,5 @@
   "parent": "item/generated",
   "textures": {
     "layer0": "snowyspirit:item/gingerbread_cookie_0"
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "shape": 0.3
-      },
-      "model": "snowyspirit:item/gingerbread_cookie_1"
-    },
-    {
-      "predicate": {
-        "shape": 0.6
-      },
-      "model": "snowyspirit:item/gingerbread_cookie_2"
-    },
-    {
-      "predicate": {
-        "shape": 1
-      },
-      "model": "snowyspirit:item/gingerbread_cookie_3"
-    }
-  ]
+  }
 }
