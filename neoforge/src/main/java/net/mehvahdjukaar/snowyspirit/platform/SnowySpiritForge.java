@@ -18,7 +18,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 
 /**
  * Author: MehVahdJukaar
@@ -40,9 +40,9 @@ public class SnowySpiritForge {
     }
 
     public void onRegisterCapability(RegisterCapabilitiesEvent event) {
-        event.registerEntity(Capabilities.ItemHandler.ENTITY,
+        event.registerEntity(Capabilities.Item.ENTITY,
                 ModRegistry.CONTAINER_ENTITY.get(),
-                (entity, object2) -> new InvWrapper(entity));
+                (entity, object2) -> VanillaContainerWrapper.of(entity));
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

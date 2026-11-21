@@ -9,7 +9,7 @@ import net.mehvahdjukaar.snowyspirit.common.block.GlowLightsBlockTile;
 import net.mehvahdjukaar.snowyspirit.integration.PolytoneCompat;
 import net.mehvahdjukaar.snowyspirit.integration.supp.SuppCompat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -18,8 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
-
+import java.util.List;
 import java.util.function.Supplier;
 
 public class ClientRegistry {
@@ -49,25 +48,6 @@ public class ClientRegistry {
 
 
     public static void setup() {
-        ClientHelper.registerRenderType(ModRegistry.GINGER_CROP.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModRegistry.GINGER_WILD.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModRegistry.SNOW_GLOBE.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModRegistry.WREATH.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModRegistry.GINGER_POT.get(), RenderType.cutout());
-        for (var v : ModRegistry.GUMDROPS_BUTTONS.values()) {
-            ClientHelper.registerRenderType(v.get(), RenderType.translucent());
-        }
-        for (var v : ModRegistry.GLOW_LIGHTS_BLOCKS.values()) {
-            //TODO: use forge emissive layer
-            ClientHelper.registerRenderType(v.get(), RenderType.cutout());
-        }
-        for (var v : ModRegistry.GLOW_LIGHTS_WALL_BLOCKS.values()) {
-            ClientHelper.registerRenderType(v.get(), RenderType.cutout());
-        }
-        for (var v : ModRegistry.ROPED_GLOW_LIGHTS.values()) {
-            ClientHelper.registerRenderType(v.get(), RenderType.cutout());
-        }
-
         ItemProperties.register(ModRegistry.GINGERBREAD_COOKIE.get(), Identifier.parse("shape"),
                 (stack, world, entity, s) -> (System.identityHashCode(stack) % 4) / 3f);
     }
@@ -92,7 +72,7 @@ public class ClientRegistry {
     }
 
     private static void registerBlockColors(ClientHelper.BlockColorEvent event) {
-        event.register(new MimicBlockColor(), ModRegistry.GLOW_LIGHTS_BLOCKS.values().stream()
+        event.register(List.of(new MimicBlockColor(0), new MimicBlockColor(1)), ModRegistry.GLOW_LIGHTS_BLOCKS.values().stream()
                 .map(Supplier::get).toArray(Block[]::new));
 
     }
@@ -103,19 +83,21 @@ public class ClientRegistry {
     }
 
 
-    private static class MimicBlockColor implements BlockColor {
+    private record MimicBlockColor(int layer) implements BlockTintSource {
 
         @Override
-        public int getColor(BlockState state, @Nullable BlockAndTintGetter world, @Nullable BlockPos pos, int tint) {
-            return col(state, world, pos, tint);
+        public int color(BlockState state) {
+            return -1;
         }
 
-        public static int col(BlockState state, BlockAndTintGetter level, BlockPos pos, int tint) {
-            if (level != null && pos != null) {
-                if (level.getBlockEntity(pos) instanceof GlowLightsBlockTile tile) {
-                    BlockState mimic = tile.getHeldBlock();
-                    if (mimic != null && !mimic.hasBlockEntity()) {
-                        return Minecraft.getInstance().getBlockColors().getColor(mimic, level, pos, tint);
+        @Override
+        public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+            if (level.getBlockEntity(pos) instanceof GlowLightsBlockTile tile) {
+                BlockState mimic = tile.getHeldBlock();
+                if ((mimic != null) && !mimic.hasBlockEntity()) {
+                    var source = Minecraft.getInstance().getBlockColors().getTintSource(mimic, layer);
+                    if (source != null) {
+                        return source.colorInWorld(mimic, level, pos);
                     }
                 }
             }
