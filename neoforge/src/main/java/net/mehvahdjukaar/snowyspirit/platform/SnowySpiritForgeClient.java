@@ -21,7 +21,7 @@ public class SnowySpiritForgeClient {
         ChunkAccess chunk = level.getChunk(origin);
         if (WreathRenderer.hasWreathsInChunk(chunk, origin)) {
             event.addRenderer(context -> {
-                WreathRenderer.renderWreathsInChunk(chunk,origin, context.getPoseStack(), context.getRegion(),
+                WreathRenderer.renderWreathsInChunk(chunk,origin, context.getRegion(), context.getBlockRenderer(),
                         context::getOrCreateChunkBuffer);
             });
         }

@@ -3,7 +3,7 @@ package net.mehvahdjukaar.snowyspirit.client;
 import net.mehvahdjukaar.moonlight.api.client.gui.ConfigScreenExtensions;
 import net.mehvahdjukaar.snowyspirit.SnowySpirit;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
@@ -18,7 +18,7 @@ public class SeasonConfigOverlay implements ConfigScreenExtensions.Overlay {
     }
 
     @Override
-    public void render(GuiGraphics graphics, ConfigScreenExtensions.Panel panel, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, ConfigScreenExtensions.Panel panel, int mouseX, int mouseY, float partialTick) {
         Level level = Minecraft.getInstance().level;
         String key;
         int color;
@@ -36,6 +36,6 @@ public class SeasonConfigOverlay implements ConfigScreenExtensions.Overlay {
         var font = Minecraft.getInstance().font;
         int x = (panel.left() + panel.right()) / 2;
         int y = panel.bottom() - font.lineHeight - 4;
-        graphics.drawCenteredString(font, Component.translatable(key), x, y, color);
+        graphics.centeredText(font, Component.translatable(key), x, y, color);
     }
 }

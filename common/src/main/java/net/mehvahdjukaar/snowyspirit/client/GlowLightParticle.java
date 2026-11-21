@@ -1,31 +1,23 @@
 package net.mehvahdjukaar.snowyspirit.client;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import net.mehvahdjukaar.moonlight.api.client.CoreShaderContainer;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.moonlight.core.client.MLRenderTypes;
 import net.mehvahdjukaar.snowyspirit.configs.ClientConfigs;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
-import java.util.Objects;
-
-public class GlowLightParticle extends TextureSheetParticle {
+public class GlowLightParticle extends SingleQuadParticle {
 
     private final float scale;
     private float oldQuadSize;
@@ -33,9 +25,8 @@ public class GlowLightParticle extends TextureSheetParticle {
     protected final SpriteSet sprites;
 
     private GlowLightParticle(ClientLevel arg, double d, double e, double f, SpriteSet sprites) {
-        super(arg, d, e, f);
+        super(arg, d, e, f, sprites.get(0, 3));
         this.sprites = sprites;
-        this.setSprite(sprites.get(0, 3));
         this.gravity = 0.0F;
         this.lifetime = 19 + this.random.nextInt(12);
         this.hasPhysics = false;
@@ -51,68 +42,63 @@ public class GlowLightParticle extends TextureSheetParticle {
 
     //sodium injects into the super one and only draws one quad...
     @Override
-    public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
+    public void extract(QuadParticleRenderState state, Camera camera, float partialTicks) {
         Quaternionf q = new Quaternionf();
         this.getFacingCameraMode().setRotation(q, camera, partialTicks);
         if (this.roll != 0.0F) q.rotateZ(Mth.lerp(partialTicks, this.oRoll, this.roll));
-        Vec3 cam = camera.getPosition();
+        Vec3 cam = camera.position();
         float x = (float) (Mth.lerp(partialTicks, this.xo, this.x) - cam.x());
         float y = (float) (Mth.lerp(partialTicks, this.yo, this.y) - cam.y());
         float z = (float) (Mth.lerp(partialTicks, this.zo, this.z) - cam.z());
-        this.renderRotatedQuad(buffer, q, x, y, z, partialTicks);
+        this.extractRotatedQuad(state, q, x, y, z, partialTicks);
     }
 
     @Override
-    protected void renderRotatedQuad(VertexConsumer buffer, Quaternionf quaternionf,
-                                     float x, float y, float z, float partialTicks) {
+    protected void extractRotatedQuad(QuadParticleRenderState state, Quaternionf q,
+                                      float x, float y, float z, float partialTicks) {
         this.setSprite(sprites.get(0, 3));
 
-        int lightColor = this.getLightColor(partialTicks);
+        int lightColor = this.getLightCoords(partialTicks);
         float size = this.getQuadSize(partialTicks);
 
         int mode = ClientConfigs.PARTICLE_MODE.get() - 1;
 
-        PoseStack poseStack = new PoseStack();
-        poseStack.translate(x, y, z);
-        poseStack.mulPose(quaternionf);
-        Matrix4f matrix4f = poseStack.last().pose();
-
         if (mode == 0) {
-            renderQuad(sprite, buffer, lightColor, matrix4f, size,
+            addQuad(state, sprite, q, x, y, z, lightColor, size,
                     rCol, gCol, bCol, alpha * .4f);
 
             this.setSprite(sprites.get(2, 3));
-            renderQuad(sprite, buffer, lightColor, matrix4f, size,
+            addQuad(state, sprite, q, x, y, z, lightColor, size,
                     0.5f + rCol / 2f, 0.5f + gCol / 2f, 0.5f + bCol / 2f, alpha * 0.6f);
         } else if (mode == 1) {
-            renderQuad(sprite, buffer, lightColor, matrix4f, size * 1.5f,
+            addQuad(state, sprite, q, x, y, z, lightColor, size * 1.5f,
                     rCol, gCol, bCol, alpha * .3f);
 
-            renderQuad(sprite, buffer, lightColor, matrix4f, size,
+            addQuad(state, sprite, q, x, y, z, lightColor, size,
                     0.5f + rCol / 2f, 0.5f + gCol / 2f, 0.5f + bCol / 2f, alpha * .4f);
 
             this.setSprite(sprites.get(2, 3));
-            renderQuad(sprite, buffer, lightColor, matrix4f, size,
+            addQuad(state, sprite, q, x, y, z, lightColor, size,
                     1, 1, 1, alpha * 0.3f);
         } else if (mode == 2) {
-            renderQuad(sprite, buffer, lightColor, matrix4f, size,
+            addQuad(state, sprite, q, x, y, z, lightColor, size,
                     rCol, gCol, bCol, alpha * .8f);
 
             this.setSprite(sprites.get(2, 3));
-            renderQuad(sprite, buffer, lightColor, matrix4f, size,
+            addQuad(state, sprite, q, x, y, z, lightColor, size,
                     1, 1, 1, alpha * 0.3f);
         }
 
 
         this.setSprite(sprites.get(3, 3));
-        renderQuad(sprite, buffer, lightColor, matrix4f, size,
+        addQuad(state, sprite, q, x, y, z, lightColor, size,
                 1, 1, 1, alpha * 0.5f);
 
     }
 
-    private static void renderQuad(TextureAtlasSprite sprite, VertexConsumer buffer,
-                                   int lightColor, Matrix4f pose, float size,
-                                   float rCol, float gCol, float bCol, float alpha) {
+    private static void addQuad(QuadParticleRenderState state, TextureAtlasSprite sprite, Quaternionf q,
+                                float x, float y, float z, int lightColor, float size,
+                                float rCol, float gCol, float bCol, float alpha) {
         float u0 = sprite.getU0();
         float u1 = sprite.getU1();
         float v0 = sprite.getV0();
@@ -121,29 +107,15 @@ public class GlowLightParticle extends TextureSheetParticle {
         u1 = u0 + (u1 - u0) * 7 / 8f;
         v1 = v0 + (v1 - v0) * 7 / 8f;
 
-        buffer.addVertex(pose,  (1 * size),  (-1 * size), 0)
-                .setUv(u1, v1)
-                .setColor(rCol, gCol, bCol, alpha)
-                .setLight(lightColor);
-        buffer.addVertex(pose, (1 * size),  (1 * size), 0)
-                .setUv(u1, v0)
-                .setColor(rCol, gCol, bCol, alpha)
-                .setLight(lightColor);
-        buffer.addVertex(pose, (-1 * size),  (1 * size), 0)
-                .setUv(u0, v0)
-                .setColor(rCol, gCol, bCol, alpha)
-                .setLight(lightColor);
-        buffer.addVertex(pose, (-1 * size),  (-1 * size), 0)
-                .setUv(u0, v1)
-                .setColor(rCol, gCol, bCol, alpha)
-                .setLight(lightColor);
+        state.add(LAYER, x, y, z, q.x, q.y, q.z, q.w, size, u0, u1, v0, v1,
+                ARGB.colorFromFloat(alpha, rCol, gCol, bCol), lightColor);
     }
 
-    private static final ParticleRenderType RT = MLRenderTypes.PARTICLE_ADDITIVE_TRANSLUCENCY_RENDER_TYPE;
+    private static final Layer LAYER = new Layer(true, TextureAtlas.LOCATION_PARTICLES, MLRenderTypes.ADDITIVE_PARTICLE);
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return RT;
+    protected Layer getLayer() {
+        return LAYER;
     }
 
     @Override
@@ -164,9 +136,9 @@ public class GlowLightParticle extends TextureSheetParticle {
     }
 
     @Override
-    protected int getLightColor(float partialTick) {
+    protected int getLightCoords(float partialTick) {
 
-        int i = super.getLightColor(partialTick);
+        int i = super.getLightCoords(partialTick);
         int k = i >> 16 & 0xFF;
         int a = (int) (255 * Mth.sin((float) (Math.PI * this.age / this.lifetime)));
 
@@ -183,7 +155,8 @@ public class GlowLightParticle extends TextureSheetParticle {
         @Nullable
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level,
-                                       double x, double y, double z, double reg, double green, double blue) {
+                                       double x, double y, double z, double reg, double green, double blue,
+                                       RandomSource random) {
             var p = new GlowLightParticle(level, x, y, z, sprites);
             p.setColor((float) reg, (float) green, (float) blue);
             return p;

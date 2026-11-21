@@ -3,7 +3,7 @@ package net.mehvahdjukaar.snowyspirit.platform;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.snowyspirit.SnowySpirit;
@@ -25,8 +25,8 @@ public class SnowySpiritFabric implements ModInitializer {
         PlatHelper.addCommonSetup(SnowySpiritFabric::commonSetup);
 
         if (PlatHelper.getPhysicalSide().isClient()) {
-            WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
-                WreathRenderer.renderAllWreaths(context.matrixStack());
+            LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
+                WreathRenderer.renderAllWreaths(context.poseStack(), context.submitNodeCollector());
             });
         }
 
