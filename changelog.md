@@ -1,16 +1,2 @@
-- gingerbread men can cartwkeel & cartwheel attack
-- gingies are no longer allergic to water
-- fixedd many issues
-- fixed #119
-- fixed #140
-- fixed #85
-- fixed #139
-- fixed #55
-- fixed #78
-- fixed #98
-- fixed #128
-- fixed #72
-- fixed #64
-- fixed #118
-- fixed #124
-- fixed #104
+- buffed speed or gingies
+- gingies can open gingerbread doors
