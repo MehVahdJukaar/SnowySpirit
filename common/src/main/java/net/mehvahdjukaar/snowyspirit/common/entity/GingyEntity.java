@@ -55,7 +55,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
-public class GingyEntity extends AbstractGolem implements OwnableEntity {
+public class GingyEntity extends AbstractGolem implements OwnableEntity, NeutralMob {
     protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNER_UUID = SynchedEntityData.defineId(GingyEntity.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     protected static final EntityDataAccessor<Byte> DATA_FLAGS = SynchedEntityData.defineId(GingyEntity.class, EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(GingyEntity.class, EntityDataSerializers.INT);
@@ -69,8 +69,8 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     private static final int CARTWHEEL_FAST_BIT = 4;
     private static final byte CARTWHEEL_TURN_EVENT = 78;
     public static final float CARTWHEEL_RADIUS = 7.8f / 16;
-    private static final float ANGRY_SPEED_MULT = 1.3f;
-    private static final float ANGRY_CARTWHEEL_MULT = 2.2f;
+    private static final float ANGRY_SPEED_MULT = 1.45F;
+    private static final float ANGRY_CARTWHEEL_MULT = 2.5f;
 
     public static final float WALK_LEG_SWING = 0.8f;
 
@@ -79,6 +79,9 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     private int cartwheelSpinCount = 1;
     private boolean cartwheelingFast;
     private int bodyLockTicks;
+    private long persistentAngerEndTime;
+    @Nullable
+    private EntityReference<LivingEntity> persistentAngerTarget;
 
     public GingyEntity(EntityType<? extends AbstractGolem> entityType, Level level) {
         super(entityType, level);
@@ -100,6 +103,11 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
             @Override
             public boolean canUse() {
                 return getOwnerUUID() == null && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return isAngry() && super.canContinueToUse();
             }
         });
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true, TARGET_SELECTOR));
@@ -138,6 +146,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
         if (bodyIntegrity != BodyIntegrity.FULL) {
             output.putInt("Bites", bodyIntegrity.ordinal());
         }
+        this.addPersistentAngerSaveData(output);
     }
 
     @Override
@@ -151,6 +160,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
         this.setOrderedToSit(input.getBooleanOr("Sitting", false));
 
         input.getInt("Bites").ifPresent(b -> this.setBodyIntegrity(BodyIntegrity.values()[b]));
+        this.readPersistentAngerSaveData(this.level(), input);
     }
 
 
@@ -327,6 +337,49 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     }
 
     @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        //like bees. golems never forgive while you are around
+        this.updatePersistentAnger(level, false);
+    }
+
+
+    @Override
+    public void startPersistentAngerTimer() {
+        this.setTimeToRemainAngry(10 * 20);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && source.getEntity() instanceof LivingEntity attacker && this.isAngryAt(attacker, level)) {
+            this.startPersistentAngerTimer();
+        }
+        return hurt;
+    }
+
+    @Override
+    public long getPersistentAngerEndTime() {
+        return persistentAngerEndTime;
+    }
+
+
+    @Override
+    public void setPersistentAngerEndTime(long endTime) {
+        this.persistentAngerEndTime = endTime;
+    }
+
+    @Override
+    public @Nullable EntityReference<LivingEntity> getPersistentAngerTarget() {
+        return persistentAngerTarget;
+    }
+
+    @Override
+    public void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> target) {
+        this.persistentAngerTarget = target;
+    }
+
+    @Override
     public boolean canAttack(LivingEntity target) {
         return !this.isOwnedBy(target) && super.canAttack(target);
     }
@@ -466,6 +519,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     public boolean doHurtTarget(ServerLevel level, Entity entity) {
         if (super.doHurtTarget(level, entity)) {
             this.healFromEating(entity);
+            return true;
         }
         return false;
     }
@@ -487,7 +541,7 @@ public class GingyEntity extends AbstractGolem implements OwnableEntity {
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 5.0)
-                .add(Attributes.ATTACK_DAMAGE, 0.75)
+                .add(Attributes.ATTACK_DAMAGE, 1)
                 .add(Attributes.ATTACK_KNOCKBACK, 0)
                 .add(Attributes.MOVEMENT_SPEED, 0.25);
     }
