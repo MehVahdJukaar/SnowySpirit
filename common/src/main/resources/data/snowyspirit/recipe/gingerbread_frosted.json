@@ -13,12 +13,8 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "snowyspirit:gingerbread"
-    },
-    {
-      "item": "minecraft:sugar"
-    }
+    "snowyspirit:gingerbread",
+    "minecraft:sugar"
   ],
   "result": {
     "id": "snowyspirit:gingerbread_frosted"

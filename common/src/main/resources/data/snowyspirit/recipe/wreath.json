@@ -18,9 +18,7 @@
     " # "
   ],
   "key": {
-    "#": {
-      "tag": "minecraft:leaves"
-    }
+    "#": "#minecraft:leaves"
   },
   "result": {
     "id": "snowyspirit:wreath",

@@ -14,12 +14,8 @@
   "type": "minecraft:crafting_shapeless",
   "group": "gumdrop",
   "ingredients": [
-    {
-      "item": "minecraft:sugar"
-    },
-    {
-      "tag": "c:dyes/light_blue"
-    }
+    "minecraft:sugar",
+    "#c:dyes/light_blue"
   ],
   "result": {
     "id": "snowyspirit:gumdrop_light_blue"

@@ -13,12 +13,8 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "tag": "snowyspirit:gingerbreads"
-    },
-    {
-      "tag": "snowyspirit:gumdrops"
-    }
+    "#snowyspirit:gingerbreads",
+    "#snowyspirit:gumdrops"
   ],
   "result": {
     "id": "snowyspirit:gingerbread_cookie",

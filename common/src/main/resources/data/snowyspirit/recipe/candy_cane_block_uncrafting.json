@@ -13,9 +13,7 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "snowyspirit:candy_cane_block"
-    }
+    "snowyspirit:candy_cane_block"
   ],
   "result": {
     "id": "snowyspirit:candy_cane",

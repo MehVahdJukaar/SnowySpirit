@@ -8,13 +8,13 @@ fabric {
 }
 
 val moonlight_version: String by extra
-val supplementaries_classes: String by extra
+val supplementaries_version: String by extra
 val polytone_version: String by extra
 val codecui_version: String by extra
 val fabric_api_version: String by extra
 
 dependencies {
-    compileOnly(files(supplementaries_classes))
+    compileOnly("net.mehvahdjukaar:supplementaries-common:${supplementaries_version}") { isTransitive = false }
     modImplementation("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
     modImplementation("net.mehvahdjukaar:moonlight-fabric:${moonlight_version}")
     modCompileOnly("net.mehvahdjukaar:polytone-fabric:${polytone_version}")
@@ -25,7 +25,7 @@ dependencies {
 //    }
 
 //    modCompileOnly("curse.maven:yacl-667299:4574163")
-//    modCompileOnly("com.terraformersmc:modmenu:11.0.3")
+    modCompileOnly("com.terraformersmc:modmenu:18.0.0")
 //    modCompileOnly("curse.maven:fabric-seasons-413523:4576886")
 //    modCompileOnly("curse.maven:farmers-delight-fabric-482834:4061213")
 //    compileOnly("curse.maven:quark-243121:8146177")

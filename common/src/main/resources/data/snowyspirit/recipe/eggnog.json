@@ -13,18 +13,10 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "tag": "c:crops/ginger"
-    },
-    {
-      "tag": "c:buckets/milk"
-    },
-    {
-      "tag": "c:eggs"
-    },
-    {
-      "item": "minecraft:glass_bottle"
-    }
+    "#c:crops/ginger",
+    "#c:buckets/milk",
+    "#c:eggs",
+    "minecraft:glass_bottle"
   ],
   "result": {
     "id": "snowyspirit:eggnog",

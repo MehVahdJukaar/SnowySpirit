@@ -8,12 +8,12 @@ neoforge {
 }
 
 val moonlight_version: String by extra
-val supplementaries_classes: String by extra
+val supplementaries_version: String by extra
 val polytone_version: String by extra
 val codecui_version: String by extra
 
 dependencies {
-    compileOnly(files(supplementaries_classes))
+    compileOnly("net.mehvahdjukaar:supplementaries-common:${supplementaries_version}") { isTransitive = false }
     modImplementation("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}")
     accessTransformers("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}")
     modCompileOnly("net.mehvahdjukaar:polytone-neoforge:${polytone_version}")
@@ -30,7 +30,7 @@ dependencies {
 //    modCompileOnly("curse.maven:farmers-delight-398521:5772720")
 //    modCompileOnly("curse.maven:quark-243121:8146177")
 //    modCompileOnly("curse.maven:zeta-968868:7980010")
-//    modCompileOnly("curse.maven:serene-seasons-291874:4577617")
+    modCompileOnly("curse.maven:serene-seasons-291874:6182596")
 //    modCompileOnly("curse.maven:biomes-o-plenty-220318:4683058")
 //    modCompileOnly("curse.maven:terrablender-563928:4647094")
 //    modCompileOnly("curse.maven:configured-457570:5180900")

@@ -17,12 +17,8 @@
     "S"
   ],
   "key": {
-    "#": {
-      "item": "minecraft:glass"
-    },
-    "S": {
-      "item": "minecraft:smooth_stone_slab"
-    }
+    "#": "minecraft:glass",
+    "S": "minecraft:smooth_stone_slab"
   },
   "result": {
     "id": "snowyspirit:snow_globe"

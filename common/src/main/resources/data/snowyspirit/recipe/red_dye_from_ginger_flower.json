@@ -13,9 +13,7 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "snowyspirit:ginger_flower"
-    }
+    "snowyspirit:ginger_flower"
   ],
   "result": {
     "id": "minecraft:red_dye"

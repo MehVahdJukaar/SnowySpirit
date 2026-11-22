@@ -26,9 +26,7 @@
     "111"
   ],
   "key": {
-    "1": {
-      "item": "snowyspirit:ginger"
-    }
+    "1": "snowyspirit:ginger"
   },
   "result": {
     "id": "snowyspirit:ginger_crate",

@@ -18,9 +18,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "tag": "snowyspirit:gingerbreads"
-    }
+    "#": "#snowyspirit:gingerbreads"
   },
   "result": {
     "id": "snowyspirit:gingerbread_trapdoor",

@@ -13,12 +13,8 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "minecraft:sugar"
-    },
-    {
-      "item": "minecraft:honeycomb"
-    }
+    "minecraft:sugar",
+    "minecraft:honeycomb"
   ],
   "result": {
     "id": "snowyspirit:candy_cane",

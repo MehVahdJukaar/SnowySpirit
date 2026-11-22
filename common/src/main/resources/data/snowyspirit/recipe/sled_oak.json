@@ -17,12 +17,8 @@
     "SSS"
   ],
   "key": {
-    "#": {
-      "item": "minecraft:oak_planks"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "#": "minecraft:oak_planks",
+    "S": "minecraft:stick"
   },
   "result": {
     "id": "snowyspirit:sled_oak"

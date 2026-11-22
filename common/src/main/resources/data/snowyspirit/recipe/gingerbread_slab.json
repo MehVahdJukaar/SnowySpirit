@@ -16,9 +16,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "snowyspirit:gingerbread"
-    }
+    "#": "snowyspirit:gingerbread"
   },
   "result": {
     "id": "snowyspirit:gingerbread_slab",
