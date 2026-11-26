@@ -1,2 +1,1 @@
-- ported to 26.1.2
-- please report any issue, this is still a beta, things might not work or render well
+- fixed fabric

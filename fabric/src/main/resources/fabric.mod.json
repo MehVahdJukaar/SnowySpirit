@@ -28,7 +28,6 @@
     "${mod_id}-common.mixins.json"
   ],
   "depends": {
-    "fabric": "*",
     "minecraft": "=${minecraft_version}",
     "moonlight": ">=${moonlight_min_version}"
   },
