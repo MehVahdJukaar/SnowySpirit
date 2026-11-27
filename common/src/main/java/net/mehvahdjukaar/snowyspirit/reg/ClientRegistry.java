@@ -37,6 +37,7 @@ public class ClientRegistry {
         ClientHelper.addBlockModelRegistration(ClientRegistry::registerModelLoaders);
         ClientHelper.addBlockColorsRegistration(ClientRegistry::registerBlockColors);
         ClientHelper.addParticleRegistration(ClientRegistry::registerParticles);
+        ClientHelper.addItemModelPropertyRegistration(e -> e.registerRangeSelect(CookieShapeProperty.ID, CookieShapeProperty.MAP_CODEC));
         SeasonConfigOverlay.register();
         if (CompatHandler.POLYTONE) PolytoneCompat.setupClient();
     }

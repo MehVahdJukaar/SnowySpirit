@@ -261,13 +261,13 @@ public class ModRegistry {
     public static final Map<DyeColor, Supplier<Item>> GLOW_LIGHTS_ITEMS = Util.make(() -> {
         var m = new LinkedHashMap<DyeColor, Supplier<Item>>();
         for (DyeColor c : BlocksColorAPI.SORTED_COLORS) {
-            m.put(c, regItem("glow_lights_" + c.getName(), p -> new GlowLightsItem(
+            m.put(c, RegHelper.registerBlockItem(SnowySpirit.res("glow_lights_" + c.getName()), p -> new GlowLightsItem(
                     GLOW_LIGHTS_BLOCKS.get(c).get(), GLOW_LIGHTS_WALL_BLOCKS.get(c).get(), p),
-                    new Item.Properties().useBlockDescriptionPrefix()));
+                    new Item.Properties()));
         }
-        m.put(null, regItem("glow_lights_prismatic", p -> new GlowLightsItem(
+        m.put(null, RegHelper.registerBlockItem(SnowySpirit.res("glow_lights_prismatic"), p -> new GlowLightsItem(
                 GLOW_LIGHTS_BLOCKS.get(null).get(), GLOW_LIGHTS_WALL_BLOCKS.get(null).get(), p),
-                new Item.Properties().useBlockDescriptionPrefix()));
+                new Item.Properties()));
         return m;
     });
 
