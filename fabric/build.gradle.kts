@@ -20,9 +20,7 @@ dependencies {
     modCompileOnly("net.mehvahdjukaar:polytone-fabric:${polytone_version}")
     modRuntimeOnly("net.mehvahdjukaar:codecui-fabric:${codecui_version}")
 
-//    modCompileOnly("net.mehvahdjukaar:supplementaries-fabric:${supplementaries_version}") {
-//        exclude(group = "net.mehvahdjukaar", module = "moonlight-fabric")
-//    }
+    modRuntimeOnly("net.mehvahdjukaar:supplementaries-fabric:${supplementaries_version}") { isTransitive = false }
 
 //    modCompileOnly("curse.maven:yacl-667299:4574163")
     modCompileOnly("com.terraformersmc:modmenu:18.0.0")

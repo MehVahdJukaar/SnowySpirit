@@ -19,9 +19,7 @@ dependencies {
     modCompileOnly("net.mehvahdjukaar:polytone-neoforge:${polytone_version}")
     modRuntimeOnly("net.mehvahdjukaar:codecui-neoforge:${codecui_version}")
 
-//    modImplementation("net.mehvahdjukaar:supplementaries-neoforge:${supplementaries_version}") {
-//        exclude(group = "com.github.bawnorton.mixinsquared")
-//    }
+    modRuntimeOnly("net.mehvahdjukaar:supplementaries-neoforge:${supplementaries_version}") { isTransitive = false }
 //    modImplementation("maven.modrinth:entity-model-features:3.3.12-neoforge-1.21")
 //    modCompileOnly("maven.modrinth:lootr:SPOrIzX8")
 //    modImplementation("maven.modrinth:entitytexturefeatures:7.2.7-neoforge-1.21")
