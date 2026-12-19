@@ -1,2 +1,1 @@
-- buffed speed or gingies
-- gingies can open gingerbread doors
+- fixed a broken tag
